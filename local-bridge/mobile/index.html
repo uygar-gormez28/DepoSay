@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Şişe Takip" />
+  <title>Şişe Takip Mobil</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <style>
+    :root {
+      --bg-main: #101827;
+      --bg-secondary: #172235;
+      --bg-card: #1E293B;
+      --border: #334155;
+      --border-hover: #475569;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(30, 58, 138, 0.2), transparent 70%),
+        radial-gradient(ellipse 70% 50% at 85% 15%, rgba(51, 65, 85, 0.16), transparent 60%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+
+    button, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    /* Sticky Top Header */
+    .top-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(16, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+
+    .status-pill.connected .status-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+    }
+
+    .status-pill.waiting .status-dot {
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+    }
+
+    .status-pill.offline .status-dot {
+      background: var(--red);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+    }
+
+    /* Compact Summary Strip */
+    .summary-strip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-track {
+      margin-top: 8px;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-secondary);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Search & Add Bar */
+    .controls-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 32px 0 34px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #ffffff;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .add-btn {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: none;
+      background: #ffffff;
+      color: #101827;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .add-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Banners */
+    .banner {
+      margin: 12px 14px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+      color: #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .banner.error {
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.14);
+      color: #FECACA;
+    }
+
+    /* Brand List */
+    .brand-list {
+      padding: 12px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      transition: border-color 0.15s ease;
+    }
+
+    .brand-card.pending-flash {
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .brand-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-count-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .brand-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 24px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .brand-unit {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .brand-meta {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: #fff;
+      font-size: 10px;
+    }
+
+    .badge.pending {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 52px;
+      height: 50px;
+      border-radius: 13px;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+      user-select: none;
+    }
+
+    .step-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .step-btn.minus {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: #fff;
+    }
+
+    .step-btn.minus:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .step-btn.plus {
+      background: #ffffff;
+      border: none;
+      color: #101827;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .empty-state {
+      margin: 18px 14px 0;
+      padding: 28px 18px;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      background: rgba(30, 41, 59, 0.45);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .empty-state strong {
+      display: block;
+      font-size: 15px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #fff;
+    }
+
+    .modal-error {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: #FCA5A5;
+      display: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-secondary {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: none;
+      background: #ffffff;
+      color: #101827;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0F172A;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-sticky">
+      <div class="header-row">
+        <div class="brand-title">
+          <img src="/icon.svg" alt="" class="brand-logo" />
+          <h1>Şişe Takip Mobil</h1>
+        </div>
+        <div id="statusPill" class="status-pill waiting">
+          <span class="status-dot"></span>
+          <span id="statusText">Bağlanıyor...</span>
+        </div>
+      </div>
+
+      <section class="summary-strip" aria-label="Özet">
+        <div class="summary-metrics">
+          <div>
+            <span class="metric-label">Toplam Stok</span>
+            <span id="totalCountVal" class="metric-val">0</span>
+            <span class="metric-sub">adet</span>
+          </div>
+          <div>
+            <span class="metric-label">Teslimat</span>
+            <span id="deliveryVal" class="metric-val">0</span>
+            <span class="metric-sub">/ 200</span>
+          </div>
+          <div>
+            <span id="thirdLabel" class="metric-label">200'e Kalan</span>
+            <span id="thirdVal" class="metric-val">200</span>
+            <span id="thirdSub" class="metric-sub">adet</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <div class="controls-row">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="search" class="search-input" placeholder="Marka ara..." autocomplete="off" />
+          <button id="clearSearchBtn" type="button" class="clear-btn" style="display: none;" aria-label="Aramayı temizle">✕</button>
+        </div>
+        <button id="openAddBtn" type="button" class="add-btn">
+          <span>+ Marka</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="pcWaitingBanner" class="banner" style="display: none;">
+      <span id="pcWaitingText">PC tarayıcısında Şişe Takip sayfasının açık olması bekleniyor. İşlemleriniz kuyruğa alınıyor.</span>
+      <span id="pendingBadge" class="badge pending" style="display: none;">0 bekliyor</span>
+    </div>
+
+    <div id="bridgeErrorBanner" class="banner error" style="display: none;">
+      <span>Python köprüsüne ulaşılamıyor. Bilgisayarınızdaki köprü penceresinin açık olduğundan emin olun.</span>
+    </div>
+
+    <main id="brandList" class="brand-list"></main>
+
+    <div id="emptyState" class="empty-state" style="display: none;">
+      <strong id="emptyTitle">Henüz marka yok</strong>
+      <span id="emptyDesc">Bilgisayardaki Şişe Takip sekmesi bağlandığında markalar burada görünecek.</span>
+    </div>
+  </div>
+
+  <!-- Add Brand Modal -->
+  <div id="addModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="addModalTitle">Yeni Marka Ekle</h2>
+        <button id="closeAddBtn" type="button" class="modal-close" aria-label="Kapat">✕</button>
+      </div>
+      <form id="addForm">
+        <div class="field">
+          <label for="brandNameInput">Marka Adı</label>
+          <input id="brandNameInput" type="text" placeholder="Örn: Beypazarı" maxlength="60" required />
+        </div>
+        <div class="field">
+          <label for="brandCountInput">Başlangıç Adedi</label>
+          <input id="brandCountInput" type="number" min="0" inputmode="numeric" value="1" />
+        </div>
+        <p id="addError" class="modal-error"></p>
+        <div class="modal-actions">
+          <button id="cancelAddBtn" type="button" class="btn-secondary">Vazgeç</button>
+          <button type="submit" class="btn-primary">Ekle ve Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      const TARGET_DELIVERY = 200;
+      const state = {
+        brands: [],
+        totalCount: 0,
+        version: -1,
+        ackedSeq: 0,
+        pcConnected: false,
+        bridgeReachable: true,
+        pendingCount: 0,
+        searchQuery: "",
+        // Optimistic queue: [{ seq, type, brandId, delta, name, initialCount }]
+        pendingOps: [],
+      };
+
+      const el = {
+        statusPill: document.getElementById("statusPill"),
+        statusText: document.getElementById("statusText"),
+        totalCountVal: document.getElementById("totalCountVal"),
+        deliveryVal: document.getElementById("deliveryVal"),
+        thirdLabel: document.getElementById("thirdLabel"),
+        thirdVal: document.getElementById("thirdVal"),
+        thirdSub: document.getElementById("thirdSub"),
+        progressFill: document.getElementById("progressFill"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        openAddBtn: document.getElementById("openAddBtn"),
+        pcWaitingBanner: document.getElementById("pcWaitingBanner"),
+        pcWaitingText: document.getElementById("pcWaitingText"),
+        pendingBadge: document.getElementById("pendingBadge"),
+        bridgeErrorBanner: document.getElementById("bridgeErrorBanner"),
+        brandList: document.getElementById("brandList"),
+        emptyState: document.getElementById("emptyState"),
+        emptyTitle: document.getElementById("emptyTitle"),
+        emptyDesc: document.getElementById("emptyDesc"),
+        addModal: document.getElementById("addModal"),
+        addForm: document.getElementById("addForm"),
+        brandNameInput: document.getElementById("brandNameInput"),
+        brandCountInput: document.getElementById("brandCountInput"),
+        addError: document.getElementById("addError"),
+        closeAddBtn: document.getElementById("closeAddBtn"),
+        cancelAddBtn: document.getElementById("cancelAddBtn"),
+        toast: document.getElementById("toast"),
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 1800);
+      }
+
+      function normalizeTr(str) {
+        return String(str || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("tr-TR");
+      }
+
+      function makeId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return "mob-" + window.crypto.randomUUID();
+        }
+        return "mob-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function computeDisplayState() {
+        const deltaByBrandId = new Map();
+        const extraBrands = [];
+
+        for (const op of state.pendingOps) {
+          if (op.type === "delta") {
+            deltaByBrandId.set(op.brandId, (deltaByBrandId.get(op.brandId) || 0) + op.delta);
+          } else if (op.type === "add_brand") {
+            const existsInServer = state.brands.some(
+              (b) => normalizeTr(b.name) === normalizeTr(op.name)
+            );
+            if (!existsInServer) {
+              extraBrands.push({
+                id: op.tempId,
+                name: op.name,
+                count: op.initialCount,
+                deliveryCount: 0,
+                isPendingBrand: true,
+              });
+            }
+          }
+        }
+
+        const merged = state.brands.map((b) => {
+          const pendingDelta = deltaByBrandId.get(b.id) || 0;
+          const displayCount = Math.max(0, (b.count || 0) + pendingDelta);
+          return {
+            ...b,
+            displayCount,
+            pendingDelta,
+          };
+        });
+
+        for (const eb of extraBrands) {
+          merged.push({
+            ...eb,
+            displayCount: eb.count,
+            pendingDelta: 0,
+          });
+        }
+
+        // Stable descending sort by displayCount (matches PC BrandList.tsx)
+        const sorted = merged
+          .map((b, index) => ({ b, index }))
+          .sort((a, b) => {
+            const diff = b.b.displayCount - a.b.displayCount;
+            if (diff !== 0) return diff;
+            return a.index - b.index;
+          })
+          .map((item) => item.b);
+
+        const total = sorted.reduce((sum, b) => sum + b.displayCount, 0);
+        const totalInDelivery = Math.min(TARGET_DELIVERY, total);
+
+        return { sorted, total, totalInDelivery };
+      }
+
+      function renderStatus() {
+        el.statusPill.classList.remove("connected", "waiting", "offline");
+        if (!state.bridgeReachable) {
+          el.statusPill.classList.add("offline");
+          el.statusText.textContent = "Köprü Yok";
+          el.bridgeErrorBanner.style.display = "flex";
+          el.pcWaitingBanner.style.display = "none";
+          return;
+        }
+
+        el.bridgeErrorBanner.style.display = "none";
+        if (state.pcConnected) {
+          el.statusPill.classList.add("connected");
+          el.statusText.textContent = "PC Bağlı";
+          el.pcWaitingBanner.style.display = "none";
+        } else {
+          el.statusPill.classList.add("waiting");
+          el.statusText.textContent = "PC Bekleniyor";
+          el.pcWaitingBanner.style.display = "flex";
+          const pending = Math.max(state.pendingCount, state.pendingOps.length);
+          if (pending > 0) {
+            el.pendingBadge.style.display = "inline-flex";
+            el.pendingBadge.textContent = pending + " bekliyor";
+          } else {
+            el.pendingBadge.style.display = "none";
+          }
+        }
+      }
+
+      function render() {
+        renderStatus();
+        const { sorted, total, totalInDelivery } = computeDisplayState();
+
+        el.totalCountVal.textContent = String(total);
+        el.deliveryVal.textContent = String(totalInDelivery);
+        const pct = Math.min(100, Math.round((totalInDelivery / TARGET_DELIVERY) * 100));
+        el.progressFill.style.width = pct + "%";
+
+        if (total >= TARGET_DELIVERY) {
+          el.thirdLabel.textContent = "Fazla Stok";
+          el.thirdVal.textContent = "+" + (total - TARGET_DELIVERY);
+          el.thirdSub.textContent = "hazır";
+        } else {
+          el.thirdLabel.textContent = "200'e Kalan";
+          el.thirdVal.textContent = String(TARGET_DELIVERY - total);
+          el.thirdSub.textContent = "adet";
+        }
+
+        const q = normalizeTr(el.searchQuery);
+        const filtered = q
+          ? sorted.filter((b) => normalizeTr(b.name).includes(q))
+          : sorted;
+
+        el.brandList.innerHTML = "";
+
+        if (sorted.length === 0) {
+          el.emptyState.style.display = "block";
+          el.emptyTitle.textContent = state.pcConnected
+            ? "Henüz kayıtlı marka yok"
+            : "PC verisi bekleniyor";
+          el.emptyDesc.textContent = state.pcConnected
+            ? "Yukarıdaki '+ Marka' butonuyla ilk markayı ekleyebilirsiniz."
+            : "Bilgisayarda Vercel Şişe Takip sayfası açıldığında markalar otomatik listelenecek.";
+          return;
+        }
+
+        if (filtered.length === 0) {
+          el.emptyState.style.display = "block";
+          el.emptyTitle.textContent = "Sonuç bulunamadı";
+          el.emptyDesc.textContent = `"${el.searchQuery.trim()}" ile eşleşen marka yok.`;
+          return;
+        }
+
+        el.emptyState.style.display = "none";
+
+        const fragment = document.createDocumentFragment();
+        for (const brand of filtered) {
+          const card = document.createElement("article");
+          card.className = "brand-card" + (brand.pendingDelta !== 0 ? " pending-flash" : "");
+
+          const info = document.createElement("div");
+          info.className = "brand-info";
+
+          const title = document.createElement("h2");
+          title.className = "brand-name";
+          title.textContent = brand.name;
+
+          const countRow = document.createElement("div");
+          countRow.className = "brand-count-row";
+
+          const countEl = document.createElement("span");
+          countEl.className = "brand-count";
+          countEl.textContent = String(brand.displayCount);
+
+          const unitEl = document.createElement("span");
+          unitEl.className = "brand-unit";
+          unitEl.textContent = "adet";
+
+          countRow.appendChild(countEl);
+          countRow.appendChild(unitEl);
+
+          const meta = document.createElement("div");
+          meta.className = "brand-meta";
+          const deliveryCount = brand.deliveryCount || 0;
+          const overflow = Math.max(0, brand.displayCount - deliveryCount);
+
+          const delSpan = document.createElement("span");
+          delSpan.textContent = `Teslimat: ${deliveryCount}`;
+          meta.appendChild(delSpan);
+
+          if (overflow > 0) {
+            const ovBadge = document.createElement("span");
+            ovBadge.className = "badge";
+            ovBadge.textContent = `+${overflow}`;
+            meta.appendChild(ovBadge);
+          }
+
+          if (brand.pendingDelta !== 0 || brand.isPendingBrand) {
+            const pendBadge = document.createElement("span");
+            pendBadge.className = "badge pending";
+            pendBadge.textContent = brand.isPendingBrand
+              ? "Gönderiliyor"
+              : (brand.pendingDelta > 0 ? `+${brand.pendingDelta}` : String(brand.pendingDelta)) + " bekliyor";
+            meta.appendChild(pendBadge);
+          }
+
+          info.appendChild(title);
+          info.appendChild(countRow);
+          info.appendChild(meta);
+
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "step-btn minus";
+          minusBtn.textContent = "−";
+          minusBtn.setAttribute("aria-label", `${brand.name} 1 azalt`);
+          minusBtn.disabled = brand.displayCount < 1 || Boolean(brand.isPendingBrand);
+          minusBtn.addEventListener("click", () => sendDelta(brand, -1));
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "step-btn plus";
+          plusBtn.textContent = "+";
+          plusBtn.setAttribute("aria-label", `${brand.name} 1 artır`);
+          plusBtn.disabled = Boolean(brand.isPendingBrand);
+          plusBtn.addEventListener("click", () => sendDelta(brand, 1));
+
+          actions.appendChild(minusBtn);
+          actions.appendChild(plusBtn);
+
+          card.appendChild(info);
+          card.appendChild(actions);
+          fragment.appendChild(card);
+        }
+
+        el.brandList.appendChild(fragment);
+      }
+
+      async function sendDelta(brand, delta) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(14); } catch {}
+        }
+
+        const cmdId = makeId();
+        const op = {
+          id: cmdId,
+          seq: Number.MAX_SAFE_INTEGER,
+          type: "delta",
+          brandId: brand.id,
+          delta,
+        };
+        state.pendingOps.push(op);
+        render();
+
+        try {
+          const res = await fetch("/api/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: cmdId,
+              type: "delta",
+              brandId: brand.id,
+              brandName: brand.name,
+              delta,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "Komut gönderilemedi");
+          }
+          op.seq = typeof data.seq === "number" ? data.seq : op.seq;
+          state.bridgeReachable = true;
+          state.pcConnected = Boolean(data.pcConnected);
+          state.pendingCount = Number(data.pendingCount || 0);
+          if (op.seq <= state.ackedSeq) {
+            state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          }
+          render();
+        } catch (err) {
+          state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          state.bridgeReachable = false;
+          render();
+          showToast(err.message || "Köprü bağlantısı başarısız");
+        }
+      }
+
+      async function sendAddBrand(name, initialCount) {
+        const cmdId = makeId();
+        const op = {
+          id: cmdId,
+          tempId: "pending-" + cmdId,
+          seq: Number.MAX_SAFE_INTEGER,
+          type: "add_brand",
+          name,
+          initialCount,
+        };
+        state.pendingOps.push(op);
+        render();
+
+        try {
+          const res = await fetch("/api/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: cmdId,
+              type: "add_brand",
+              name,
+              initialCount,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "Marka eklenemedi");
+          }
+          op.seq = typeof data.seq === "number" ? data.seq : op.seq;
+          state.bridgeReachable = true;
+          state.pcConnected = Boolean(data.pcConnected);
+          if (op.seq <= state.ackedSeq) {
+            state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          }
+          render();
+          showToast(`"${name}" PC'ye gönderildi`);
+        } catch (err) {
+          state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          state.bridgeReachable = false;
+          render();
+          showToast(err.message || "Marka eklenemedi");
+        }
+      }
+
+      async function pollStateLoop() {
+        while (true) {
+          try {
+            const res = await fetch(
+              `/api/state/poll?version=${encodeURIComponent(state.version)}&timeout=15`,
+              { cache: "no-store" }
+            );
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            state.bridgeReachable = true;
+            state.pcConnected = Boolean(data.pcConnected);
+            state.pendingCount = Number(data.pendingCount || 0);
+            if (typeof data.ackedSeq === "number" && data.ackedSeq > state.ackedSeq) {
+              state.ackedSeq = data.ackedSeq;
+            }
+
+            if (typeof data.version === "number" && data.version !== state.version) {
+              state.version = data.version;
+              state.brands = Array.isArray(data.brands) ? data.brands : [];
+              state.totalCount = Number(data.totalCount || 0);
+              // Clear acknowledged optimistic ops
+              state.pendingOps = state.pendingOps.filter(
+                (op) => op.seq > state.ackedSeq
+              );
+            }
+            render();
+          } catch {
+            state.bridgeReachable = false;
+            render();
+            await new Promise((r) => setTimeout(r, 2000));
+          }
+        }
+      }
+
+      // Search events
+      el.searchInput.addEventListener("input", () => {
+        state.searchQuery = el.searchInput.value;
+        el.clearSearchBtn.style.display = state.searchQuery ? "flex" : "none";
+        render();
+      });
+
+      el.clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        el.searchInput.value = "";
+        el.clearSearchBtn.style.display = "none";
+        render();
+      });
+
+      // Modal events
+      function openAddModal() {
+        el.brandNameInput.value = "";
+        el.brandCountInput.value = "1";
+        el.addError.style.display = "none";
+        el.addModal.classList.add("open");
+        setTimeout(() => el.brandNameInput.focus(), 80);
+      }
+
+      function closeAddModal() {
+        el.addModal.classList.remove("open");
+      }
+
+      el.openAddBtn.addEventListener("click", openAddModal);
+      el.closeAddBtn.addEventListener("click", closeAddModal);
+      el.cancelAddBtn.addEventListener("click", closeAddModal);
+      el.addModal.addEventListener("click", (e) => {
+        if (e.target === el.addModal) closeAddModal();
+      });
+
+      el.addForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cleanName = el.brandNameInput.value.trim().replace(/\s+/g, " ");
+        if (!cleanName) {
+          el.addError.textContent = "Lütfen bir marka adı girin.";
+          el.addError.style.display = "block";
+          return;
+        }
+        const norm = normalizeTr(cleanName);
+        const dup =
+          state.brands.some((b) => normalizeTr(b.name) === norm) ||
+          state.pendingOps.some((op) => op.type === "add_brand" && normalizeTr(op.name) === norm);
+        if (dup) {
+          el.addError.textContent = "Bu marka zaten mevcut.";
+          el.addError.style.display = "block";
+          return;
+        }
+        const initialCount = Math.max(0, parseInt(el.brandCountInput.value || "0", 10) || 0);
+        closeAddModal();
+        sendAddBrand(cleanName, initialCount);
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      }
+
+      render();
+      pollStateLoop();
+    })();
+  </script>
+</body>
+</html>

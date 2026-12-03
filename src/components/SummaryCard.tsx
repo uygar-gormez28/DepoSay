@@ -1,13 +1,14 @@
 "use client";
 
-import React from "react";
-import { CheckCircle2, Clock, PackageCheck, Layers, ArrowRight, FileText } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { CheckCircle2, Clock, PackageCheck, Layers, Plus, FileText } from "lucide-react";
 import { Brand } from "@/types";
 import { TARGET_DELIVERY_COUNT } from "@/lib/delivery";
 
 interface SummaryCardProps {
   brands: Brand[];
   totalCount: number;
+  onUpdateCount: (brandId: string, delta: number) => void;
   onOpenDeliveryModal: () => void;
   onOpenDeliveryListModal: () => void;
 }
@@ -15,9 +16,27 @@ interface SummaryCardProps {
 export function SummaryCard({
   brands,
   totalCount,
+  onUpdateCount,
   onOpenDeliveryModal,
   onOpenDeliveryListModal,
 }: SummaryCardProps) {
+  const [lastAddedId, setLastAddedId] = useState<string | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
+  }, []);
+
+  const handleChipIncrement = (brandId: string) => {
+    onUpdateCount(brandId, 1);
+    setLastAddedId(brandId);
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = setTimeout(() => {
+      setLastAddedId((current) => (current === brandId ? null : current));
+    }, 260);
+  };
   const remaining = Math.max(0, TARGET_DELIVERY_COUNT - totalCount);
   const isReady = totalCount >= TARGET_DELIVERY_COUNT;
   const overflow = Math.max(0, totalCount - TARGET_DELIVERY_COUNT);
@@ -150,9 +169,14 @@ export function SummaryCard({
       {deliveryBrands.length > 0 && (
         <div className="mt-4 pt-3.5 border-t border-[#334155] text-xs">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-2.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] flex items-center gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] flex flex-wrap items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-[#94A3B8]" />
-              Teslimat Grubuna Ayrılan Markalar ({totalInDelivery} / {TARGET_DELIVERY_COUNT})
+              <span>
+                Teslimat Grubuna Ayrılan Markalar ({totalInDelivery} / {TARGET_DELIVERY_COUNT})
+              </span>
+              <span className="normal-case tracking-normal font-normal text-[#94A3B8]/80">
+                (Eklemek için markaya tıklayın)
+              </span>
             </span>
             {isReady && overflow > 0 && (
               <span className="text-[11px] text-[#94A3B8]">
@@ -161,19 +185,40 @@ export function SummaryCard({
             )}
           </div>
 
-          {/* Delivery Brand Chips */}
+          {/* Clickable Delivery Brand Chips (+1) */}
           <div className="flex flex-wrap items-center gap-2">
-            {deliveryBrands.map((b) => (
-              <div
-                key={b.id}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#172235] border border-[#334155] text-xs"
-              >
-                <span className="text-[#94A3B8] font-medium">{b.name}:</span>
-                <span className="font-mono font-bold text-white">
-                  {b.deliveryCount} adet
-                </span>
-              </div>
-            ))}
+            {deliveryBrands.map((b) => {
+              const brandOverflow = Math.max(0, b.count - (b.deliveryCount || 0));
+              const isFlashing = lastAddedId === b.id;
+
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => handleChipIncrement(b.id)}
+                  title={`${b.name} +1 adet ekle`}
+                  aria-label={`${b.name} 1 adet ekle`}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#172235] hover:bg-[#334155] border text-xs transition-all active:scale-95 cursor-pointer touch-manipulation ${
+                    isFlashing
+                      ? "border-emerald-400/70 ring-1 ring-emerald-400/30"
+                      : "border-[#334155] hover:border-[#475569]"
+                  }`}
+                >
+                  <span className="text-[#94A3B8] font-medium">{b.name}:</span>
+                  <span className="font-mono font-bold text-white">
+                    {b.deliveryCount} adet
+                  </span>
+                  {brandOverflow > 0 && (
+                    <span className="px-1.5 py-0.2 rounded bg-[#1E293B] border border-[#334155] font-mono font-semibold text-[10px] text-[#94A3B8]">
+                      +{brandOverflow}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-white/10 text-white">
+                    <Plus className="w-3 h-3 stroke-[2.5]" />
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
