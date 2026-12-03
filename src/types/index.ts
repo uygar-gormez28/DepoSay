@@ -1,8 +1,11 @@
+export type MaterialType = 'glass' | 'plastic';
+
 export interface Brand {
   id: string;
   name: string;
   count: number;
   deliveryCount?: number;
+  material?: MaterialType;
   createdAt: number;
 }
 

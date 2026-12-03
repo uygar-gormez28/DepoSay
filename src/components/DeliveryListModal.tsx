@@ -164,7 +164,11 @@ export function DeliveryListModal({
                     <span className="w-5 h-5 rounded-md bg-[#1E293B] border border-[#334155] text-[10px] font-mono font-bold text-[#94A3B8] flex items-center justify-center shrink-0 print:bg-gray-100 print:border-gray-400 print:text-black">
                       {index + 1}
                     </span>
-                    <span className="font-semibold text-white print:text-black truncate">
+                    <span
+                      className={`font-semibold print:text-black truncate ${
+                        brand.material === "plastic" ? "text-emerald-400" : "text-white"
+                      }`}
+                    >
                       {brand.name}
                     </span>
                   </div>

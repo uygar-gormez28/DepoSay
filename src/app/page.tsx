@@ -10,7 +10,7 @@ import { DeliveryModal } from "@/components/DeliveryModal";
 import { DeliveryListModal } from "@/components/DeliveryListModal";
 import { MobileBridgeModal } from "@/components/MobileBridgeModal";
 import { ToastContainer } from "@/components/Toast";
-import { Brand, Toast } from "@/types";
+import { Brand, MaterialType, Toast } from "@/types";
 import { getStoredBrands, saveStoredBrands, STORAGE_KEY } from "@/lib/storage";
 import {
   applyStockDelta,
@@ -84,7 +84,12 @@ export default function Home() {
   }, [brands]);
 
   // Handlers for Brand CRUD
-  const handleSaveBrand = (name: string, initialCount: number, editId?: string) => {
+  const handleSaveBrand = (
+    name: string,
+    initialCount: number,
+    editId?: string,
+    material: MaterialType = "glass"
+  ) => {
     const cleanName = name.trim().replace(/\s+/g, " ");
     const normalized = normalizeBrandName(cleanName);
 
@@ -100,7 +105,9 @@ export default function Home() {
 
     if (editId) {
       const updatedRaw = brands.map((b) =>
-        b.id === editId ? { ...b, name: cleanName, count: Math.max(0, initialCount) } : b
+        b.id === editId
+          ? { ...b, name: cleanName, count: Math.max(0, initialCount), material }
+          : b
       );
       const reconciled = reconcileDeliveryAllocations(updatedRaw);
       updateBrands(reconciled);
@@ -111,6 +118,7 @@ export default function Home() {
         name: cleanName,
         count: Math.max(0, initialCount),
         deliveryCount: 0,
+        material,
         createdAt: Date.now(),
       };
       const reconciled = reconcileDeliveryAllocations([...brands, newBrand]);
@@ -203,6 +211,7 @@ export default function Home() {
             name: cleanName,
             count: Math.max(0, cmd.initialCount),
             deliveryCount: 0,
+            material: cmd.material === "plastic" ? "plastic" : "glass",
             createdAt: Date.now(),
           };
           current = reconcileDeliveryAllocations([...current, newBrand]);

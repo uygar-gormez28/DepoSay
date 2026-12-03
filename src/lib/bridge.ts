@@ -1,3 +1,5 @@
+import { MaterialType } from "@/types";
+
 export const DEFAULT_BRIDGE_URL = "http://127.0.0.1:8765";
 export const BRIDGE_ENABLED_KEY = "sise_takip_bridge_enabled";
 export const BRIDGE_URL_KEY = "sise_takip_bridge_url";
@@ -25,6 +27,7 @@ export interface BridgeAddBrandCommand {
   type: "add_brand";
   name: string;
   initialCount: number;
+  material?: MaterialType;
   createdAt?: number;
 }
 

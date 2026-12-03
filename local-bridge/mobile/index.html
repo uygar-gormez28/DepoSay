@@ -335,6 +335,42 @@
       text-overflow: ellipsis;
     }
 
+    .brand-name.plastic {
+      color: #34D399;
+    }
+
+    .material-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .material-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .material-btn.active-glass {
+      background: #ffffff;
+      color: #101827;
+    }
+
+    .material-btn.active-plastic {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34D399;
+    }
+
     .brand-count-row {
       display: flex;
       align-items: baseline;
@@ -676,6 +712,13 @@
           <label for="brandCountInput">Başlangıç Adedi</label>
           <input id="brandCountInput" type="number" min="0" inputmode="numeric" value="1" />
         </div>
+        <div class="field">
+          <label>Şişe Türü</label>
+          <div class="material-toggle">
+            <button id="matGlassBtn" type="button" class="material-btn active-glass">Cam</button>
+            <button id="matPlasticBtn" type="button" class="material-btn">Plastik</button>
+          </div>
+        </div>
         <p id="addError" class="modal-error"></p>
         <div class="modal-actions">
           <button id="cancelAddBtn" type="button" class="btn-secondary">Vazgeç</button>
@@ -699,7 +742,8 @@
         bridgeReachable: true,
         pendingCount: 0,
         searchQuery: "",
-        // Optimistic queue: [{ seq, type, brandId, delta, name, initialCount }]
+        newMaterial: "glass",
+        // Optimistic queue: [{ seq, type, brandId, delta, name, initialCount, material }]
         pendingOps: [],
       };
 
@@ -727,6 +771,8 @@
         addForm: document.getElementById("addForm"),
         brandNameInput: document.getElementById("brandNameInput"),
         brandCountInput: document.getElementById("brandCountInput"),
+        matGlassBtn: document.getElementById("matGlassBtn"),
+        matPlasticBtn: document.getElementById("matPlasticBtn"),
         addError: document.getElementById("addError"),
         closeAddBtn: document.getElementById("closeAddBtn"),
         cancelAddBtn: document.getElementById("cancelAddBtn"),
@@ -769,6 +815,7 @@
                 name: op.name,
                 count: op.initialCount,
                 deliveryCount: 0,
+                material: op.material || "glass",
                 isPendingBrand: true,
               });
             }
@@ -893,7 +940,7 @@
           info.className = "brand-info";
 
           const title = document.createElement("h2");
-          title.className = "brand-name";
+          title.className = "brand-name" + (brand.material === "plastic" ? " plastic" : "");
           title.textContent = brand.name;
 
           const countRow = document.createElement("div");
@@ -1017,7 +1064,7 @@
         }
       }
 
-      async function sendAddBrand(name, initialCount) {
+      async function sendAddBrand(name, initialCount, material) {
         const cmdId = makeId();
         const op = {
           id: cmdId,
@@ -1026,6 +1073,7 @@
           type: "add_brand",
           name,
           initialCount,
+          material,
         };
         state.pendingOps.push(op);
         render();
@@ -1039,6 +1087,7 @@
               type: "add_brand",
               name,
               initialCount,
+              material,
             }),
           });
           const data = await res.json();
@@ -1109,10 +1158,22 @@
         render();
       });
 
+      function setNewMaterial(mat) {
+        state.newMaterial = mat === "plastic" ? "plastic" : "glass";
+        el.matGlassBtn.className =
+          "material-btn" + (state.newMaterial === "glass" ? " active-glass" : "");
+        el.matPlasticBtn.className =
+          "material-btn" + (state.newMaterial === "plastic" ? " active-plastic" : "");
+      }
+
+      el.matGlassBtn.addEventListener("click", () => setNewMaterial("glass"));
+      el.matPlasticBtn.addEventListener("click", () => setNewMaterial("plastic"));
+
       // Modal events
       function openAddModal() {
         el.brandNameInput.value = "";
         el.brandCountInput.value = "1";
+        setNewMaterial("glass");
         el.addError.style.display = "none";
         el.addModal.classList.add("open");
         setTimeout(() => el.brandNameInput.focus(), 80);
@@ -1147,8 +1208,9 @@
           return;
         }
         const initialCount = Math.max(0, parseInt(el.brandCountInput.value || "0", 10) || 0);
+        const chosenMaterial = state.newMaterial;
         closeAddModal();
-        sendAddBrand(cleanName, initialCount);
+        sendAddBrand(cleanName, initialCount, chosenMaterial);
       });
 
       if ("serviceWorker" in navigator) {

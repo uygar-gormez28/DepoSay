@@ -2,12 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { X, Tag, Check, AlertCircle } from "lucide-react";
-import { Brand } from "@/types";
+import { Brand, MaterialType } from "@/types";
 
 interface AddEditBrandModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (name: string, initialCount: number, editId?: string) => void;
+  onSave: (name: string, initialCount: number, editId?: string, material?: MaterialType) => void;
   editingBrand: Brand | null;
   existingBrands: Brand[];
 }
@@ -34,15 +34,18 @@ export function AddEditBrandModal({
 }: AddEditBrandModalProps) {
   const [name, setName] = useState("");
   const [initialCount, setInitialCount] = useState<number>(0);
+  const [material, setMaterial] = useState<MaterialType>("glass");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (editingBrand) {
       setName(editingBrand.name);
       setInitialCount(editingBrand.count);
+      setMaterial(editingBrand.material === "plastic" ? "plastic" : "glass");
     } else {
       setName("");
       setInitialCount(0);
+      setMaterial("glass");
     }
     setError(null);
   }, [editingBrand, isOpen]);
@@ -73,7 +76,7 @@ export function AddEditBrandModal({
     }
 
     const countNum = Math.max(0, Number(initialCount) || 0);
-    onSave(cleanName, countNum, editingBrand?.id);
+    onSave(cleanName, countNum, editingBrand?.id, material);
     onClose();
   };
 
@@ -158,6 +161,36 @@ export function AddEditBrandModal({
               <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-[#94A3B8]">
                 adet
               </span>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
+              Şişe Türü
+            </label>
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#172235] border border-[#334155]">
+              <button
+                type="button"
+                onClick={() => setMaterial("glass")}
+                className={`py-2 px-3 rounded-lg text-xs transition-all cursor-pointer ${
+                  material === "glass"
+                    ? "bg-white text-[#101827] font-semibold shadow-sm"
+                    : "text-[#94A3B8] hover:text-white font-medium"
+                }`}
+              >
+                Cam
+              </button>
+              <button
+                type="button"
+                onClick={() => setMaterial("plastic")}
+                className={`py-2 px-3 rounded-lg text-xs transition-all cursor-pointer border ${
+                  material === "plastic"
+                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-semibold"
+                    : "border-transparent text-[#94A3B8] hover:text-emerald-300 font-medium"
+                }`}
+              >
+                Plastik
+              </button>
             </div>
           </div>
 

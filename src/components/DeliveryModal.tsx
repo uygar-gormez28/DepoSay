@@ -76,7 +76,11 @@ export function DeliveryModal({
                   key={brand.id}
                   className="flex items-center justify-between p-2.5 rounded-xl bg-[#172235] border border-[#334155] text-xs"
                 >
-                  <span className="font-semibold text-white truncate mr-2">
+                  <span
+                    className={`font-semibold truncate mr-2 ${
+                      brand.material === "plastic" ? "text-emerald-400" : "text-white"
+                    }`}
+                  >
                     {brand.name}
                   </span>
 

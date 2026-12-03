@@ -255,6 +255,8 @@ class BridgeState:
                 raise ValueError("Geçerli bir başlangıç adedi girin.") from exc
             cmd["name"] = name
             cmd["initialCount"] = initial_count
+            raw_material = str(payload.get("material") or "glass").strip().lower()
+            cmd["material"] = "plastic" if raw_material == "plastic" else "glass"
 
         with self.lock:
             if cmd_id in self.seen_ids_set:

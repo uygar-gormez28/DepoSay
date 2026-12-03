@@ -26,7 +26,9 @@ export function BrandCard({
       <div>
         <div className="flex items-center justify-between gap-1.5">
           <h3
-            className="text-xs sm:text-sm font-bold text-white truncate tracking-tight"
+            className={`text-xs sm:text-sm font-bold truncate tracking-tight ${
+              brand.material === "plastic" ? "text-emerald-400" : "text-white"
+            }`}
             title={brand.name}
           >
             {brand.name}

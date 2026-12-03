@@ -204,7 +204,15 @@ export function SummaryCard({
                       : "border-[#334155] hover:border-[#475569]"
                   }`}
                 >
-                  <span className="text-[#94A3B8] font-medium">{b.name}:</span>
+                  <span
+                    className={
+                      b.material === "plastic"
+                        ? "text-emerald-400 font-semibold"
+                        : "text-[#94A3B8] font-medium"
+                    }
+                  >
+                    {b.name}:
+                  </span>
                   <span className="font-mono font-bold text-white">
                     {b.deliveryCount} adet
                   </span>
