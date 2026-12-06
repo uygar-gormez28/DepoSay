@@ -28,10 +28,24 @@ export interface BridgeAddBrandCommand {
   name: string;
   initialCount: number;
   material?: MaterialType;
+  includeInDelivery?: boolean;
   createdAt?: number;
 }
 
-export type BridgeCommand = BridgeDeltaCommand | BridgeAddBrandCommand;
+export interface BridgeToggleDeliveryCommand {
+  id: string;
+  seq: number;
+  type: "toggle_delivery";
+  brandId: string;
+  brandName?: string;
+  includeInDelivery: boolean;
+  createdAt?: number;
+}
+
+export type BridgeCommand =
+  | BridgeDeltaCommand
+  | BridgeAddBrandCommand
+  | BridgeToggleDeliveryCommand;
 
 export interface BridgeActivity {
   id: string;

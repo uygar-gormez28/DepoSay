@@ -37,10 +37,6 @@ export function SummaryCard({
       setLastAddedId((current) => (current === brandId ? null : current));
     }, 260);
   };
-  const remaining = Math.max(0, TARGET_DELIVERY_COUNT - totalCount);
-  const isReady = totalCount >= TARGET_DELIVERY_COUNT;
-  const overflow = Math.max(0, totalCount - TARGET_DELIVERY_COUNT);
-
   const deliveryBrands = brands
     .filter((b) => (b.deliveryCount || 0) > 0)
     .sort((a, b) => (b.deliveryCount || 0) - (a.deliveryCount || 0));
@@ -50,10 +46,14 @@ export function SummaryCard({
     0
   );
 
+  const remaining = Math.max(0, TARGET_DELIVERY_COUNT - totalInDelivery);
+  const isReady = totalInDelivery >= TARGET_DELIVERY_COUNT;
+  const nonDeliveryStock = Math.max(0, totalCount - totalInDelivery);
+
   const percentage = Math.min(100, Math.round((totalInDelivery / TARGET_DELIVERY_COUNT) * 100));
 
   return (
-    <div className="rounded-2xl border border-[#334155] bg-[#1E293B]/90 backdrop-blur-md p-5 sm:p-6 shadow-xl shadow-black/25 transition-all">
+    <div className="rounded-2xl border border-slate-800 bg-[#0f1c2e] p-5 sm:p-6 shadow-lg shadow-slate-900/10 transition-all">
       {/* Top Header Row: Metrics on Left, Action on Right */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         {/* Left: Comprehensive Stock & Delivery Overview */}
@@ -95,21 +95,28 @@ export function SummaryCard({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8] block">
               {isReady ? "Sonraki Teslimatlar İçin" : "200'e Kalan"}
             </span>
-            <div className="flex items-center gap-1.5 mt-1">
+            <div className="flex flex-col gap-0.5 mt-1">
               {isReady ? (
                 <div className="flex items-baseline gap-1">
                   <span className="text-xl sm:text-2xl font-bold text-white font-mono">
-                    +{overflow}
+                    +{nonDeliveryStock}
                   </span>
                   <span className="text-xs text-[#94A3B8]">adet hazır</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
-                  <Clock className="w-3.5 h-3.5 text-[#94A3B8]" />
-                  <span>
-                    <strong className="text-white font-mono">{remaining}</strong> adet gerekiyor
-                  </span>
-                </div>
+                <>
+                  <div className="flex items-center gap-1.5 text-xs text-[#94A3B8]">
+                    <Clock className="w-3.5 h-3.5 text-[#94A3B8]" />
+                    <span>
+                      <strong className="text-white font-mono">{remaining}</strong> adet gerekiyor
+                    </span>
+                  </div>
+                  {nonDeliveryStock > 0 && (
+                    <span className="text-[11px] text-[#94A3B8]/80">
+                      ({nonDeliveryStock} adet kota dışı stokta)
+                    </span>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -178,9 +185,9 @@ export function SummaryCard({
                 (Eklemek için markaya tıklayın)
               </span>
             </span>
-            {isReady && overflow > 0 && (
+            {isReady && nonDeliveryStock > 0 && (
               <span className="text-[11px] text-[#94A3B8]">
-                Kalan {overflow} şişe sonraki teslimatlar için korunuyor
+                Kalan {nonDeliveryStock} şişe sonraki teslimatlar / kota dışı için korunuyor
               </span>
             )}
           </div>
@@ -188,7 +195,9 @@ export function SummaryCard({
           {/* Clickable Delivery Brand Chips (+1) */}
           <div className="flex flex-wrap items-center gap-2">
             {deliveryBrands.map((b) => {
-              const brandOverflow = Math.max(0, b.count - (b.deliveryCount || 0));
+              const isPlastic = b.material === "plastic";
+              const reserved = Math.max(0, Math.min(b.count, b.reservedCount || 0));
+              const brandOverflow = Math.max(0, b.count - reserved - (b.deliveryCount || 0));
               const isFlashing = lastAddedId === b.id;
 
               return (
@@ -201,14 +210,16 @@ export function SummaryCard({
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#172235] hover:bg-[#334155] border text-xs transition-all active:scale-95 cursor-pointer touch-manipulation ${
                     isFlashing
                       ? "border-emerald-400/70 ring-1 ring-emerald-400/30"
-                      : "border-[#334155] hover:border-[#475569]"
+                      : isPlastic
+                      ? "border-sky-400/40 hover:border-sky-300/70"
+                      : "border-emerald-400/40 hover:border-emerald-300/70"
                   }`}
                 >
                   <span
                     className={
-                      b.material === "plastic"
-                        ? "text-emerald-400 font-semibold"
-                        : "text-[#94A3B8] font-medium"
+                      isPlastic
+                        ? "text-sky-300 font-semibold"
+                        : "text-emerald-300 font-semibold"
                     }
                   >
                     {b.name}:

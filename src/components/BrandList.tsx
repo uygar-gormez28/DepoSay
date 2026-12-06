@@ -8,6 +8,7 @@ import { BrandCard } from "./BrandCard";
 interface BrandListProps {
   brands: Brand[];
   onUpdateCount: (id: string, delta: number) => void;
+  onToggleDelivery: (id: string, include: boolean) => void;
   onOpenEditModal: (brand: Brand) => void;
   onOpenDeleteModal: (brand: Brand) => void;
   onOpenAddModal: () => void;
@@ -16,6 +17,7 @@ interface BrandListProps {
 export function BrandList({
   brands,
   onUpdateCount,
+  onToggleDelivery,
   onOpenEditModal,
   onOpenDeleteModal,
   onOpenAddModal,
@@ -55,11 +57,11 @@ export function BrandList({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Title and Badge */}
         <div className="flex items-center gap-2.5">
-          <Layers className="w-5 h-5 text-[#94A3B8]" />
-          <h2 className="text-lg font-bold text-white tracking-tight">
+          <Layers className="w-5 h-5 text-slate-600" />
+          <h2 className="text-lg font-bold text-[#0f172a] tracking-tight">
             Markalar
           </h2>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#1E293B] text-[#F8FAFC] border border-[#334155] font-mono shadow-xs">
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#dce2eb] text-slate-800 border border-slate-300 font-mono">
             {brands.length} Marka
           </span>
         </div>
@@ -69,19 +71,19 @@ export function BrandList({
           {/* Quick Search */}
           {brands.length > 2 && (
             <div className="relative flex-1 sm:flex-initial sm:w-52 min-w-[140px]">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Marka ara..."
-                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-[#1E293B] border border-[#334155] focus:border-white focus:outline-none text-[#F8FAFC] placeholder-[#94A3B8] transition-colors"
+                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-[#f1f5f9] border border-slate-300 focus:border-[#0f172a] focus:bg-[#f8fafc] focus:outline-none text-slate-900 placeholder-slate-500 shadow-xs transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-white p-0.5"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -94,28 +96,28 @@ export function BrandList({
             <button
               type="button"
               onClick={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E293B] hover:bg-[#334155]/70 border border-[#334155] text-[#F8FAFC] font-semibold text-xs transition-colors cursor-pointer shrink-0 touch-manipulation"
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#f1f5f9] hover:bg-[#f8fafc] border border-slate-300 text-slate-800 font-semibold text-xs shadow-xs transition-colors cursor-pointer shrink-0 touch-manipulation"
               title="Stok adedine göre sıralama yönünü değiştir"
             >
               {sortOrder === "desc" ? (
                 <>
-                  <ArrowDownWideNarrow className="w-3.5 h-3.5 text-[#94A3B8]" />
+                  <ArrowDownWideNarrow className="w-3.5 h-3.5 text-slate-500" />
                   <span>Çoktan Aza</span>
                 </>
               ) : (
                 <>
-                  <ArrowUpNarrowWide className="w-3.5 h-3.5 text-[#94A3B8]" />
+                  <ArrowUpNarrowWide className="w-3.5 h-3.5 text-slate-500" />
                   <span>Azdan Çoka</span>
                 </>
               )}
             </button>
           )}
 
-          {/* Add Brand Button (White button, dark text) */}
+          {/* Add Brand Button */}
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-[#101827] font-semibold text-xs sm:text-sm transition-all shadow-md active:scale-95 cursor-pointer shrink-0 touch-manipulation"
+            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white font-semibold text-xs sm:text-sm transition-all shadow-sm active:scale-95 cursor-pointer shrink-0 touch-manipulation"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Marka Ekle</span>
@@ -125,19 +127,20 @@ export function BrandList({
 
       {/* Brands Grid (4 cards on desktop, 2-3 on tablet, 1-2 on mobile) */}
       {brands.length === 0 ? (
-        <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-[#334155] bg-[#1E293B]/40">
-          <p className="text-base font-medium text-[#F8FAFC]">Henüz kayıtlı marka yok.</p>
-          <p className="text-xs text-[#94A3B8] mt-1">Takip etmek istediğiniz şişe markalarını ekleyerek sayıma başlayın.</p>
+        <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-slate-400/70 bg-[#edf1f7]">
+          <p className="text-base font-medium text-slate-900">Henüz kayıtlı marka yok.</p>
+          <p className="text-xs text-slate-600 mt-1">Takip etmek istediğiniz şişe markalarını ekleyerek sayıma başlayın.</p>
           <button
+            type="button"
             onClick={onOpenAddModal}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-[#101827] font-semibold text-xs shadow-md hover:bg-slate-100 transition-colors"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0f172a] text-white font-semibold text-xs shadow-sm hover:bg-[#1e293b] transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>İlk Markayı Ekle</span>
           </button>
         </div>
       ) : filteredBrands.length === 0 ? (
-        <div className="text-center py-8 rounded-xl border border-[#334155] bg-[#1E293B]/40 text-[#94A3B8] text-xs">
+        <div className="text-center py-8 rounded-xl border border-slate-300 bg-[#edf1f7] text-slate-600 text-xs">
           &quot;{searchQuery}&quot; ile eşleşen marka bulunamadı.
         </div>
       ) : (
@@ -147,6 +150,7 @@ export function BrandList({
               key={brand.id}
               brand={brand}
               onUpdateCount={onUpdateCount}
+              onToggleDelivery={onToggleDelivery}
               onOpenEditModal={onOpenEditModal}
               onOpenDeleteModal={onOpenDeleteModal}
             />

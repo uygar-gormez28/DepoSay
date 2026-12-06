@@ -222,7 +222,7 @@ class BridgeState:
         cmd_type = str(payload.get("type") or "").strip()
         if not cmd_id:
             raise ValueError("Komut id zorunludur.")
-        if cmd_type not in ("delta", "add_brand"):
+        if cmd_type not in ("delta", "add_brand", "toggle_delivery"):
             raise ValueError("Geçersiz komut tipi.")
 
         cmd: dict[str, Any] = {
@@ -245,6 +245,14 @@ class BridgeState:
             cmd["brandId"] = brand_id
             cmd["brandName"] = brand_name
             cmd["delta"] = delta
+        elif cmd_type == "toggle_delivery":
+            brand_id = str(payload.get("brandId") or "").strip()
+            brand_name = str(payload.get("brandName") or "").strip()
+            if not brand_id:
+                raise ValueError("brandId zorunludur.")
+            cmd["brandId"] = brand_id
+            cmd["brandName"] = brand_name
+            cmd["includeInDelivery"] = bool(payload.get("includeInDelivery", True))
         else:
             name = " ".join(str(payload.get("name") or "").strip().split())
             if not name:
@@ -257,6 +265,7 @@ class BridgeState:
             cmd["initialCount"] = initial_count
             raw_material = str(payload.get("material") or "glass").strip().lower()
             cmd["material"] = "plastic" if raw_material == "plastic" else "glass"
+            cmd["includeInDelivery"] = bool(payload.get("includeInDelivery", True))
 
         with self.lock:
             if cmd_id in self.seen_ids_set:
@@ -294,6 +303,10 @@ class BridgeState:
             label = cmd.get("brandName") or cmd["brandId"]
             sign = f"+{cmd['delta']}" if cmd["delta"] > 0 else str(cmd["delta"])
             print(f"[{ts}] Mobil -> {label} ({sign})", flush=True)
+        elif cmd_type == "toggle_delivery":
+            label = cmd.get("brandName") or cmd["brandId"]
+            mode = "200'e Dahil Et" if cmd["includeInDelivery"] else "Hariç Tut"
+            print(f"[{ts}] Mobil -> {label} ({mode})", flush=True)
         else:
             print(
                 f"[{ts}] Mobil -> Yeni Marka: {cmd['name']} ({cmd['initialCount']} adet)",

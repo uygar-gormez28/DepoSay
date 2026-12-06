@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#101827" />
+  <meta name="theme-color" content="#e5e9f0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Şişe Takip" />
@@ -33,12 +33,9 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg-main);
-      background-image:
-        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(30, 58, 138, 0.2), transparent 70%),
-        radial-gradient(ellipse 70% 50% at 85% 15%, rgba(51, 65, 85, 0.16), transparent 60%);
-      background-attachment: fixed;
-      color: var(--text-main);
+      background-color: #e5e9f0;
+      background-image: none;
+      color: #0f172a;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100dvh;
       -webkit-font-smoothing: antialiased;
@@ -61,10 +58,10 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(16, 24, 39, 0.92);
+      background: rgba(229, 233, 240, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      border-bottom: 1px solid #cbd5e1;
       padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
     }
 
@@ -94,7 +91,7 @@
       font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #fff;
+      color: #0f172a;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -141,8 +138,8 @@
       margin-top: 10px;
       padding: 10px 12px;
       border-radius: 14px;
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid var(--border);
+      background: #0f1c2e;
+      border: 1px solid #1e293b;
     }
 
     .summary-metrics {
@@ -221,19 +218,19 @@
       height: 40px;
       padding: 0 32px 0 34px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
       font-size: 14px;
       outline: none;
     }
 
     .search-input:focus {
-      border-color: #ffffff;
+      border-color: #0f172a;
     }
 
     .search-input::placeholder {
-      color: var(--text-muted);
+      color: #94a3b8;
     }
 
     .clear-btn {
@@ -258,8 +255,8 @@
       padding: 0 13px;
       border-radius: 12px;
       border: none;
-      background: #ffffff;
-      color: #101827;
+      background: #0f172a;
+      color: #ffffff;
       font-size: 13px;
       font-weight: 700;
       display: inline-flex;
@@ -280,9 +277,9 @@
       border-radius: 12px;
       font-size: 12px;
       line-height: 1.45;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.12);
-      color: #FDE68A;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -290,9 +287,9 @@
     }
 
     .banner.error {
-      border-color: rgba(239, 68, 68, 0.4);
-      background: rgba(239, 68, 68, 0.14);
-      color: #FECACA;
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #991b1b;
     }
 
     /* Brand List */
@@ -304,20 +301,26 @@
     }
 
     .brand-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: #065f46;
+      border: 1px solid #059669;
       border-radius: 16px;
       padding: 12px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.16);
       transition: border-color 0.15s ease;
     }
 
+    .brand-card.plastic {
+      background: #075985;
+      border-color: #0284c7;
+      box-shadow: 0 4px 12px rgba(7, 89, 133, 0.16);
+    }
+
     .brand-card.pending-flash {
-      border-color: rgba(255, 255, 255, 0.5);
+      border-color: rgba(255, 255, 255, 0.65);
     }
 
     .brand-info {
@@ -325,18 +328,69 @@
       flex: 1;
     }
 
+    .brand-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .brand-name {
       margin: 0;
       font-size: 15px;
       font-weight: 700;
-      color: #fff;
+      color: #D1FAE5;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
 
     .brand-name.plastic {
-      color: #34D399;
+      color: #E0F2FE;
+    }
+
+    .mat-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.2);
+      color: #A7F3D0;
+    }
+
+    .mat-tag.plastic {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.2);
+      color: #BAE6FD;
+    }
+
+    .quota-btn {
+      flex-shrink: 0;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .quota-btn.included {
+      background: rgba(16, 24, 39, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #E2E8F0;
+    }
+
+    .quota-btn.excluded {
+      background: rgba(16, 24, 39, 0.65);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      color: #FDE68A;
     }
 
     .material-toggle {
@@ -361,14 +415,26 @@
     }
 
     .material-btn.active-glass {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6EE7B7;
+    }
+
+    .material-btn.active-plastic {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7DD3FC;
+    }
+
+    .material-btn.active-yes {
       background: #ffffff;
       color: #101827;
     }
 
-    .material-btn.active-plastic {
-      background: rgba(16, 185, 129, 0.2);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: #34D399;
+    .material-btn.active-no {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FCD34D;
     }
 
     .brand-count-row {
@@ -466,10 +532,10 @@
       margin: 18px 14px 0;
       padding: 28px 18px;
       border-radius: 16px;
-      border: 1px dashed var(--border);
-      background: rgba(30, 41, 59, 0.45);
+      border: 1px dashed #94a3b8;
+      background: #edf1f7;
       text-align: center;
-      color: var(--text-muted);
+      color: #64748b;
       font-size: 13px;
       line-height: 1.5;
     }
@@ -477,7 +543,7 @@
     .empty-state strong {
       display: block;
       font-size: 15px;
-      color: #fff;
+      color: #0f172a;
       margin-bottom: 4px;
     }
 
@@ -716,7 +782,14 @@
           <label>Şişe Türü</label>
           <div class="material-toggle">
             <button id="matGlassBtn" type="button" class="material-btn active-glass">Cam</button>
-            <button id="matPlasticBtn" type="button" class="material-btn">Plastik</button>
+            <button id="matPlasticBtn" type="button" class="material-btn">Pet (Plastik)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Güncel 200'lük kotaya dahil edilsin mi?</label>
+          <div class="material-toggle">
+            <button id="incYesBtn" type="button" class="material-btn active-yes">Evet, Dahil Et</button>
+            <button id="incNoBtn" type="button" class="material-btn">Hayır, Hariç</button>
           </div>
         </div>
         <p id="addError" class="modal-error"></p>
@@ -743,7 +816,10 @@
         pendingCount: 0,
         searchQuery: "",
         newMaterial: "glass",
-        // Optimistic queue: [{ seq, type, brandId, delta, name, initialCount, material }]
+        newIncludeInDelivery: true,
+        materialTouched: false,
+        inclusionTouched: false,
+        // Optimistic queue: [{ seq, type, brandId, delta, name, initialCount, material, includeInDelivery }]
         pendingOps: [],
       };
 
@@ -773,6 +849,8 @@
         brandCountInput: document.getElementById("brandCountInput"),
         matGlassBtn: document.getElementById("matGlassBtn"),
         matPlasticBtn: document.getElementById("matPlasticBtn"),
+        incYesBtn: document.getElementById("incYesBtn"),
+        incNoBtn: document.getElementById("incNoBtn"),
         addError: document.getElementById("addError"),
         closeAddBtn: document.getElementById("closeAddBtn"),
         cancelAddBtn: document.getElementById("cancelAddBtn"),
@@ -798,13 +876,34 @@
         return "mob-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
       }
 
+      const PLASTIC_HINTS = [
+        "fuska", "erikli", "hayat", "damla", "saka", "hamidiye", "abant",
+        "buzdağı", "pınar su", "nestle", "pure life", "taşkesti", "assu",
+        "munzur", "korusu", "sırma su", "özkaynak su", "pet", "plastik",
+      ];
+      const GLASS_HINTS = [
+        "beypazarı", "avşar", "ayşar", "kızılay", "kınık", "niğde",
+        "uludağ", "inişdibi", "freşa", "sarıkız", "cam",
+      ];
+
+      function detectMaterialFromName(name) {
+        const norm = normalizeTr(name);
+        if (!norm) return null;
+        if (PLASTIC_HINTS.some((kw) => norm.includes(kw))) return "plastic";
+        if (GLASS_HINTS.some((kw) => norm.includes(kw))) return "glass";
+        return null;
+      }
+
       function computeDisplayState() {
         const deltaByBrandId = new Map();
+        const toggleByBrandId = new Map();
         const extraBrands = [];
 
         for (const op of state.pendingOps) {
           if (op.type === "delta") {
             deltaByBrandId.set(op.brandId, (deltaByBrandId.get(op.brandId) || 0) + op.delta);
+          } else if (op.type === "toggle_delivery") {
+            toggleByBrandId.set(op.brandId, Boolean(op.includeInDelivery));
           } else if (op.type === "add_brand") {
             const existsInServer = state.brands.some(
               (b) => normalizeTr(b.name) === normalizeTr(op.name)
@@ -816,6 +915,8 @@
                 count: op.initialCount,
                 deliveryCount: 0,
                 material: op.material || "glass",
+                includeInDelivery: op.includeInDelivery !== false,
+                reservedCount: 0,
                 isPendingBrand: true,
               });
             }
@@ -825,10 +926,24 @@
         const merged = state.brands.map((b) => {
           const pendingDelta = deltaByBrandId.get(b.id) || 0;
           const displayCount = Math.max(0, (b.count || 0) + pendingDelta);
+          const hasToggle = toggleByBrandId.has(b.id);
+          const effectiveIncluded = hasToggle
+            ? toggleByBrandId.get(b.id)
+            : b.includeInDelivery !== false;
+          const effectiveReserved = !effectiveIncluded
+            ? displayCount
+            : hasToggle
+            ? 0
+            : Math.min(displayCount, b.reservedCount || 0);
           return {
             ...b,
             displayCount,
             pendingDelta,
+            effectiveIncluded,
+            effectiveReserved,
+            eligibleDisplay: effectiveIncluded
+              ? Math.max(0, displayCount - effectiveReserved)
+              : 0,
           };
         });
 
@@ -837,6 +952,9 @@
             ...eb,
             displayCount: eb.count,
             pendingDelta: 0,
+            effectiveIncluded: eb.includeInDelivery !== false,
+            effectiveReserved: 0,
+            eligibleDisplay: eb.includeInDelivery !== false ? eb.count : 0,
           });
         }
 
@@ -851,7 +969,8 @@
           .map((item) => item.b);
 
         const total = sorted.reduce((sum, b) => sum + b.displayCount, 0);
-        const totalInDelivery = Math.min(TARGET_DELIVERY, total);
+        const totalEligible = sorted.reduce((sum, b) => sum + b.eligibleDisplay, 0);
+        const totalInDelivery = Math.min(TARGET_DELIVERY, totalEligible);
 
         return { sorted, total, totalInDelivery };
       }
@@ -894,13 +1013,13 @@
         const pct = Math.min(100, Math.round((totalInDelivery / TARGET_DELIVERY) * 100));
         el.progressFill.style.width = pct + "%";
 
-        if (total >= TARGET_DELIVERY) {
-          el.thirdLabel.textContent = "Fazla Stok";
-          el.thirdVal.textContent = "+" + (total - TARGET_DELIVERY);
+        if (totalInDelivery >= TARGET_DELIVERY) {
+          el.thirdLabel.textContent = "Fazla / Hariç";
+          el.thirdVal.textContent = "+" + Math.max(0, total - totalInDelivery);
           el.thirdSub.textContent = "hazır";
         } else {
           el.thirdLabel.textContent = "200'e Kalan";
-          el.thirdVal.textContent = String(TARGET_DELIVERY - total);
+          el.thirdVal.textContent = String(TARGET_DELIVERY - totalInDelivery);
           el.thirdSub.textContent = "adet";
         }
 
@@ -933,15 +1052,43 @@
 
         const fragment = document.createDocumentFragment();
         for (const brand of filtered) {
+          const isPlastic = brand.material === "plastic";
+          const isIncluded = brand.effectiveIncluded;
           const card = document.createElement("article");
-          card.className = "brand-card" + (brand.pendingDelta !== 0 ? " pending-flash" : "");
+          card.className =
+            "brand-card" +
+            (isPlastic ? " plastic" : "") +
+            (brand.pendingDelta !== 0 ? " pending-flash" : "");
 
           const info = document.createElement("div");
           info.className = "brand-info";
 
+          const head = document.createElement("div");
+          head.className = "brand-head";
+
           const title = document.createElement("h2");
-          title.className = "brand-name" + (brand.material === "plastic" ? " plastic" : "");
+          title.className = "brand-name" + (isPlastic ? " plastic" : "");
           title.textContent = brand.name;
+
+          const matTag = document.createElement("span");
+          matTag.className = "mat-tag" + (isPlastic ? " plastic" : "");
+          matTag.textContent = isPlastic ? "Pet" : "Cam";
+
+          head.appendChild(title);
+
+          if (!brand.isPendingBrand) {
+            const quotaBtn = document.createElement("button");
+            quotaBtn.type = "button";
+            quotaBtn.className = "quota-btn " + (isIncluded ? "included" : "excluded");
+            quotaBtn.textContent = isIncluded ? "✓ Teslimatta" : "+Ekle";
+            quotaBtn.title = isIncluded ? "Teslimatta – çıkarmak için dokun" : "Karttaki şişeleri teslimata ekle";
+            quotaBtn.addEventListener("click", () =>
+              sendToggleDelivery(brand, !isIncluded)
+            );
+            head.appendChild(quotaBtn);
+          }
+
+          head.appendChild(matTag);
 
           const countRow = document.createElement("div");
           countRow.className = "brand-count-row";
@@ -959,11 +1106,13 @@
 
           const meta = document.createElement("div");
           meta.className = "brand-meta";
-          const deliveryCount = brand.deliveryCount || 0;
-          const overflow = Math.max(0, brand.displayCount - deliveryCount);
+          const deliveryCount = isIncluded ? (brand.deliveryCount || 0) : 0;
+          const overflow = isIncluded
+            ? Math.max(0, brand.displayCount - brand.effectiveReserved - deliveryCount)
+            : 0;
 
           const delSpan = document.createElement("span");
-          delSpan.textContent = `Teslimat: ${deliveryCount}`;
+          delSpan.textContent = isIncluded ? `Teslimat: ${deliveryCount}` : "Teslimat: Hariç";
           meta.appendChild(delSpan);
 
           if (overflow > 0) {
@@ -982,7 +1131,7 @@
             meta.appendChild(pendBadge);
           }
 
-          info.appendChild(title);
+          info.appendChild(head);
           info.appendChild(countRow);
           info.appendChild(meta);
 
@@ -1064,7 +1213,55 @@
         }
       }
 
-      async function sendAddBrand(name, initialCount, material) {
+      async function sendToggleDelivery(brand, includeInDelivery) {
+        const cmdId = makeId();
+        const op = {
+          id: cmdId,
+          seq: Number.MAX_SAFE_INTEGER,
+          type: "toggle_delivery",
+          brandId: brand.id,
+          includeInDelivery,
+        };
+        state.pendingOps.push(op);
+        render();
+
+        try {
+          const res = await fetch("/api/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: cmdId,
+              type: "toggle_delivery",
+              brandId: brand.id,
+              brandName: brand.name,
+              includeInDelivery,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "Kota durumu değiştirilemedi");
+          }
+          op.seq = typeof data.seq === "number" ? data.seq : op.seq;
+          state.bridgeReachable = true;
+          state.pcConnected = Boolean(data.pcConnected);
+          if (op.seq <= state.ackedSeq) {
+            state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          }
+          render();
+          showToast(
+            includeInDelivery
+              ? `"${brand.name}" teslimat grubuna eklendi`
+              : `"${brand.name}" teslimat grubundan çıkarıldı`
+          );
+        } catch (err) {
+          state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          state.bridgeReachable = false;
+          render();
+          showToast(err.message || "Köprü bağlantısı başarısız");
+        }
+      }
+
+      async function sendAddBrand(name, initialCount, material, includeInDelivery) {
         const cmdId = makeId();
         const op = {
           id: cmdId,
@@ -1074,6 +1271,7 @@
           name,
           initialCount,
           material,
+          includeInDelivery,
         };
         state.pendingOps.push(op);
         render();
@@ -1088,6 +1286,7 @@
               name,
               initialCount,
               material,
+              includeInDelivery,
             }),
           });
           const data = await res.json();
@@ -1158,22 +1357,51 @@
         render();
       });
 
-      function setNewMaterial(mat) {
+      function setNewMaterial(mat, userAction) {
         state.newMaterial = mat === "plastic" ? "plastic" : "glass";
+        if (userAction) state.materialTouched = true;
         el.matGlassBtn.className =
           "material-btn" + (state.newMaterial === "glass" ? " active-glass" : "");
         el.matPlasticBtn.className =
           "material-btn" + (state.newMaterial === "plastic" ? " active-plastic" : "");
+        if (userAction && !state.inclusionTouched) {
+          setNewInclusion(state.newMaterial === "glass", false);
+        }
       }
 
-      el.matGlassBtn.addEventListener("click", () => setNewMaterial("glass"));
-      el.matPlasticBtn.addEventListener("click", () => setNewMaterial("plastic"));
+      function setNewInclusion(inc, userAction) {
+        state.newIncludeInDelivery = Boolean(inc);
+        if (userAction) state.inclusionTouched = true;
+        el.incYesBtn.className =
+          "material-btn" + (state.newIncludeInDelivery ? " active-yes" : "");
+        el.incNoBtn.className =
+          "material-btn" + (!state.newIncludeInDelivery ? " active-no" : "");
+      }
+
+      el.matGlassBtn.addEventListener("click", () => setNewMaterial("glass", true));
+      el.matPlasticBtn.addEventListener("click", () => setNewMaterial("plastic", true));
+      el.incYesBtn.addEventListener("click", () => setNewInclusion(true, true));
+      el.incNoBtn.addEventListener("click", () => setNewInclusion(false, true));
+
+      el.brandNameInput.addEventListener("input", () => {
+        if (state.materialTouched) return;
+        const detected = detectMaterialFromName(el.brandNameInput.value);
+        if (detected) {
+          setNewMaterial(detected, false);
+          if (!state.inclusionTouched) {
+            setNewInclusion(detected === "glass", false);
+          }
+        }
+      });
 
       // Modal events
       function openAddModal() {
         el.brandNameInput.value = "";
         el.brandCountInput.value = "1";
-        setNewMaterial("glass");
+        state.materialTouched = false;
+        state.inclusionTouched = false;
+        setNewMaterial("glass", false);
+        setNewInclusion(true, false);
         el.addError.style.display = "none";
         el.addModal.classList.add("open");
         setTimeout(() => el.brandNameInput.focus(), 80);
@@ -1209,8 +1437,9 @@
         }
         const initialCount = Math.max(0, parseInt(el.brandCountInput.value || "0", 10) || 0);
         const chosenMaterial = state.newMaterial;
+        const chosenInclude = state.newIncludeInDelivery;
         closeAddModal();
-        sendAddBrand(cleanName, initialCount, chosenMaterial);
+        sendAddBrand(cleanName, initialCount, chosenMaterial, chosenInclude);
       });
 
       if ("serviceWorker" in navigator) {

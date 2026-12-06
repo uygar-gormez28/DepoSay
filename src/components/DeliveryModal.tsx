@@ -20,11 +20,14 @@ export function DeliveryModal({
 }: DeliveryModalProps) {
   if (!isOpen) return null;
 
-  const totalStock = brands.reduce((sum, b) => sum + b.count, 0);
-  const remainingTotalAfter = Math.max(0, totalStock - TARGET_DELIVERY_COUNT);
-
   // Filter brands that have bottles in delivery group
   const deliveryItems = brands.filter((b) => (b.deliveryCount || 0) > 0);
+  const totalStock = brands.reduce((sum, b) => sum + b.count, 0);
+  const totalInDelivery = deliveryItems.reduce(
+    (sum, b) => sum + (b.deliveryCount || 0),
+    0
+  );
+  const remainingTotalAfter = Math.max(0, totalStock - totalInDelivery);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150">
@@ -78,7 +81,7 @@ export function DeliveryModal({
                 >
                   <span
                     className={`font-semibold truncate mr-2 ${
-                      brand.material === "plastic" ? "text-emerald-400" : "text-white"
+                      brand.material === "plastic" ? "text-sky-300" : "text-emerald-300"
                     }`}
                   >
                     {brand.name}

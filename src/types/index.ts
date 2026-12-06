@@ -6,6 +6,8 @@ export interface Brand {
   count: number;
   deliveryCount?: number;
   material?: MaterialType;
+  includeInDelivery?: boolean;
+  reservedCount?: number;
   createdAt: number;
 }
 

@@ -166,7 +166,7 @@ export function DeliveryListModal({
                     </span>
                     <span
                       className={`font-semibold print:text-black truncate ${
-                        brand.material === "plastic" ? "text-emerald-400" : "text-white"
+                        brand.material === "plastic" ? "text-sky-300" : "text-emerald-300"
                       }`}
                     >
                       {brand.name}

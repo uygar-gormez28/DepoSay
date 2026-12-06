@@ -13,9 +13,13 @@ import { ToastContainer } from "@/components/Toast";
 import { Brand, MaterialType, Toast } from "@/types";
 import { getStoredBrands, saveStoredBrands, STORAGE_KEY } from "@/lib/storage";
 import {
+  applyDeliveryCompletion,
   applyStockDelta,
+  createBrandWithQuota,
+  getTotalDeliveryCount,
   reconcileDeliveryAllocations,
   TARGET_DELIVERY_COUNT,
+  toggleBrandDeliveryInclusion,
 } from "@/lib/delivery";
 import { BridgeActivity, BridgeCommand } from "@/lib/bridge";
 import { ApplyBridgeCommandsResult, useLocalBridge } from "@/lib/useLocalBridge";
@@ -88,13 +92,15 @@ export default function Home() {
     name: string,
     initialCount: number,
     editId?: string,
-    material: MaterialType = "glass"
+    material: MaterialType = "glass",
+    includeInDelivery = true
   ) => {
     const cleanName = name.trim().replace(/\s+/g, " ");
     const normalized = normalizeBrandName(cleanName);
+    const currentBrands = brandsRef.current;
 
     // Prevent duplicate brand names (Turkish aware)
-    const isDuplicate = brands.some(
+    const isDuplicate = currentBrands.some(
       (b) => (!editId || b.id !== editId) && normalizeBrandName(b.name) === normalized
     );
 
@@ -104,32 +110,71 @@ export default function Home() {
     }
 
     if (editId) {
-      const updatedRaw = brands.map((b) =>
-        b.id === editId
-          ? { ...b, name: cleanName, count: Math.max(0, initialCount), material }
-          : b
-      );
+      const nextCount = Math.max(0, initialCount);
+      const updatedRaw = currentBrands.map((b) => {
+        if (b.id !== editId) return b;
+        const wasIncluded = b.includeInDelivery !== false;
+
+        if (!includeInDelivery) {
+          return {
+            ...b,
+            name: cleanName,
+            count: nextCount,
+            material,
+            includeInDelivery: false,
+            deliveryCount: 0,
+            reservedCount: undefined,
+          };
+        }
+
+        if (!wasIncluded && includeInDelivery) {
+          const otherDeliverySum = currentBrands.reduce(
+            (sum, item) => (item.id === editId ? sum : sum + (item.deliveryCount || 0)),
+            0
+          );
+          const room = Math.max(0, TARGET_DELIVERY_COUNT - otherDeliverySum);
+          return {
+            ...b,
+            name: cleanName,
+            count: nextCount,
+            material,
+            includeInDelivery: true,
+            deliveryCount: Math.min(nextCount, room),
+            reservedCount: undefined,
+          };
+        }
+
+        const reserved = Math.min(b.reservedCount || 0, nextCount);
+        return {
+          ...b,
+          name: cleanName,
+          count: nextCount,
+          material,
+          includeInDelivery: true,
+          reservedCount: reserved > 0 ? reserved : undefined,
+        };
+      });
       const reconciled = reconcileDeliveryAllocations(updatedRaw);
       updateBrands(reconciled);
       addToast("success", `"${cleanName}" markası güncellendi.`);
     } else {
-      const newBrand: Brand = {
+      const reconciled = createBrandWithQuota(currentBrands, {
         id: "brand-" + Date.now().toString(),
         name: cleanName,
         count: Math.max(0, initialCount),
-        deliveryCount: 0,
         material,
+        includeInDelivery,
         createdAt: Date.now(),
-      };
-      const reconciled = reconcileDeliveryAllocations([...brands, newBrand]);
+      });
       updateBrands(reconciled);
       addToast("success", `"${cleanName}" markası eklendi.`);
     }
   };
 
   const handleDeleteBrand = (brandId: string) => {
-    const target = brands.find((b) => b.id === brandId);
-    const updatedRaw = brands.filter((b) => b.id !== brandId);
+    const currentBrands = brandsRef.current;
+    const target = currentBrands.find((b) => b.id === brandId);
+    const updatedRaw = currentBrands.filter((b) => b.id !== brandId);
     const reconciled = reconcileDeliveryAllocations(updatedRaw);
     updateBrands(reconciled);
     addToast(
@@ -140,27 +185,47 @@ export default function Home() {
 
   // Quick Count Update (+1, -1) with consistent delivery group allocation
   const handleUpdateCount = (brandId: string, delta: number) => {
-    const updated = applyStockDelta(brands, brandId, delta);
+    const updated = applyStockDelta(brandsRef.current, brandId, delta);
     updateBrands(updated);
+  };
+
+  // Toggle whether a brand participates in the 200-bottle delivery quota
+  const handleToggleDelivery = (brandId: string, include: boolean) => {
+    const currentBrands = brandsRef.current;
+    const target = currentBrands.find((b) => b.id === brandId);
+    const updated = toggleBrandDeliveryInclusion(currentBrands, brandId, include);
+    updateBrands(updated);
+
+    if (!target) return;
+    if (include) {
+      const updatedTarget = updated.find((b) => b.id === brandId);
+      const added = updatedTarget?.deliveryCount || 0;
+      if (added > 0) {
+        addToast(
+          "success",
+          `"${target.name}" teslimat grubuna eklendi (+${added} adet).`
+        );
+      } else if (target.count > 0) {
+        addToast(
+          "info",
+          `200 kotası dolu olduğu için "${target.name}" sonraki teslimat sırasına alındı.`
+        );
+      } else {
+        addToast("success", `"${target.name}" teslimat grubuna dahil edildi.`);
+      }
+    } else {
+      addToast("info", `"${target.name}" teslimat grubundan çıkarıldı.`);
+    }
   };
 
   // Confirm 200 bottle delivery
   const handleConfirmDelivery = () => {
-    if (totalCount < TARGET_DELIVERY_COUNT) return;
+    const currentBrands = brandsRef.current;
+    if (getTotalDeliveryCount(currentBrands) < TARGET_DELIVERY_COUNT) return;
 
-    const remainingTotal = Math.max(0, totalCount - TARGET_DELIVERY_COUNT);
-
-    const afterDelivery = brands.map((b) => {
-      const delivered = b.deliveryCount || 0;
-      const nextCount = Math.max(0, b.count - delivered);
-      return {
-        ...b,
-        count: nextCount,
-        deliveryCount: nextCount,
-      };
-    });
-
-    const reconciled = reconcileDeliveryAllocations(afterDelivery);
+    const currentTotal = currentBrands.reduce((sum, b) => sum + (b.count || 0), 0);
+    const remainingTotal = Math.max(0, currentTotal - TARGET_DELIVERY_COUNT);
+    const reconciled = applyDeliveryCompletion(currentBrands);
     updateBrands(reconciled);
 
     addToast(
@@ -206,18 +271,36 @@ export default function Home() {
           );
           if (isDuplicate) continue;
 
-          const newBrand: Brand = {
+          const includeInDelivery = cmd.includeInDelivery !== false;
+          current = createBrandWithQuota(current, {
             id: "brand-" + Date.now().toString() + "-" + Math.random().toString(36).slice(2, 5),
             name: cleanName,
             count: Math.max(0, cmd.initialCount),
-            deliveryCount: 0,
             material: cmd.material === "plastic" ? "plastic" : "glass",
+            includeInDelivery,
             createdAt: Date.now(),
-          };
-          current = reconcileDeliveryAllocations([...current, newBrand]);
+          });
           activities.push({
             id: cmd.id,
-            label: `Yeni marka: ${cleanName} (${newBrand.count} adet)`,
+            label: `Yeni marka: ${cleanName} (${Math.max(0, cmd.initialCount)} adet)`,
+            timeText,
+          });
+        } else if (cmd.type === "toggle_delivery") {
+          let target = current.find((b) => b.id === cmd.brandId);
+          if (!target && cmd.brandName) {
+            const normTarget = normalizeBrandName(cmd.brandName);
+            target = current.find((b) => normalizeBrandName(b.name) === normTarget);
+          }
+          if (!target) continue;
+
+          current = toggleBrandDeliveryInclusion(
+            current,
+            target.id,
+            Boolean(cmd.includeInDelivery)
+          );
+          activities.push({
+            id: cmd.id,
+            label: `${target.name} (${cmd.includeInDelivery ? "200'e Dahil" : "Hariç"})`,
             timeText,
           });
         }
@@ -246,9 +329,9 @@ export default function Home() {
 
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-[#101827] flex items-center justify-center text-[#94A3B8]">
+      <div className="min-h-screen bg-[#e5e9f0] flex items-center justify-center text-slate-600">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-[#0f172a] border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-medium">Yükleniyor...</p>
         </div>
       </div>
@@ -256,18 +339,18 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen text-[#F8FAFC] flex flex-col selection:bg-white selection:text-[#101827]">
+    <div className="min-h-screen bg-[#e5e9f0] text-[#0f172a] flex flex-col selection:bg-[#0f172a] selection:text-white">
       {/* Main Container - Extended width: ~1100-1150px on desktop */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 space-y-6 sm:space-y-7 print:hidden">
         {/* Centered Modern Page Title + Mobile Bridge Pill */}
         <div className="flex flex-col items-center gap-2.5 pt-2 pb-1">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white text-center">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] text-center">
             Şişe Takip
           </h1>
           <button
             type="button"
             onClick={() => setIsMobileBridgeOpen(true)}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#1E293B] hover:bg-[#334155]/60 text-[#F8FAFC] border border-[#334155] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0f1c2e] hover:bg-[#1e293b] text-white border border-slate-800 shadow-sm transition-colors cursor-pointer"
             title="Yerel ağ üzerinden telefon bağlantısı ve QR kod"
           >
             <span
@@ -303,6 +386,7 @@ export default function Home() {
         <BrandList
           brands={brands}
           onUpdateCount={handleUpdateCount}
+          onToggleDelivery={handleToggleDelivery}
           onOpenEditModal={(b) => {
             setEditingBrand(b);
             setIsAddEditOpen(true);
@@ -319,7 +403,7 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="py-6 text-center text-xs text-[#94A3B8] border-t border-[#334155]/60 bg-[#101827]/40 backdrop-blur-xs print:hidden">
+      <footer className="py-6 text-center text-xs text-slate-600 border-t border-slate-300 bg-[#dce2eb] print:hidden">
         <p>DOA Depozito Şişe Takip &bull; Veriler tarayıcınızda (localStorage) saklanır</p>
       </footer>
 

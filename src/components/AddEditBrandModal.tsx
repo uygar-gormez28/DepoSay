@@ -7,7 +7,13 @@ import { Brand, MaterialType } from "@/types";
 interface AddEditBrandModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (name: string, initialCount: number, editId?: string, material?: MaterialType) => void;
+  onSave: (
+    name: string,
+    initialCount: number,
+    editId?: string,
+    material?: MaterialType,
+    includeInDelivery?: boolean
+  ) => void;
   editingBrand: Brand | null;
   existingBrands: Brand[];
 }
@@ -25,6 +31,55 @@ export function normalizeBrandName(name: string): string {
     .toLocaleLowerCase("tr-TR");
 }
 
+const KNOWN_PLASTIC_KEYWORDS = [
+  "fuska",
+  "erikli",
+  "hayat",
+  "damla",
+  "saka",
+  "hamidiye",
+  "abant",
+  "buzdağı",
+  "pınar su",
+  "nestle",
+  "pure life",
+  "taşkesti",
+  "assu",
+  "munzur",
+  "korusu",
+  "sırma su",
+  "özkaynak su",
+  "pet",
+  "plastik",
+];
+
+const KNOWN_GLASS_KEYWORDS = [
+  "beypazarı",
+  "avşar",
+  "ayşar",
+  "kızılay",
+  "kınık",
+  "niğde",
+  "uludağ",
+  "inişdibi",
+  "freşa",
+  "sarıkız",
+  "cam",
+];
+
+export function detectMaterialFromName(name: string): MaterialType | null {
+  const norm = normalizeBrandName(name);
+  if (!norm) return null;
+
+  if (KNOWN_PLASTIC_KEYWORDS.some((kw) => norm.includes(kw))) {
+    return "plastic";
+  }
+  if (KNOWN_GLASS_KEYWORDS.some((kw) => norm.includes(kw))) {
+    return "glass";
+  }
+  return null;
+}
+
 export function AddEditBrandModal({
   isOpen,
   onClose,
@@ -35,6 +90,9 @@ export function AddEditBrandModal({
   const [name, setName] = useState("");
   const [initialCount, setInitialCount] = useState<number>(0);
   const [material, setMaterial] = useState<MaterialType>("glass");
+  const [includeInDelivery, setIncludeInDelivery] = useState<boolean>(true);
+  const [materialTouched, setMaterialTouched] = useState<boolean>(false);
+  const [inclusionTouched, setInclusionTouched] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,15 +100,49 @@ export function AddEditBrandModal({
       setName(editingBrand.name);
       setInitialCount(editingBrand.count);
       setMaterial(editingBrand.material === "plastic" ? "plastic" : "glass");
+      setIncludeInDelivery(editingBrand.includeInDelivery !== false);
+      setMaterialTouched(true);
+      setInclusionTouched(true);
     } else {
       setName("");
       setInitialCount(0);
       setMaterial("glass");
+      setIncludeInDelivery(true);
+      setMaterialTouched(false);
+      setInclusionTouched(false);
     }
     setError(null);
   }, [editingBrand, isOpen]);
 
   if (!isOpen) return null;
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    if (error) setError(null);
+
+    if (!editingBrand && !materialTouched) {
+      const detected = detectMaterialFromName(value);
+      if (detected) {
+        setMaterial(detected);
+        if (!inclusionTouched) {
+          setIncludeInDelivery(detected === "glass");
+        }
+      }
+    }
+  };
+
+  const handleSelectMaterial = (nextMaterial: MaterialType) => {
+    setMaterial(nextMaterial);
+    setMaterialTouched(true);
+    if (!editingBrand && !inclusionTouched) {
+      setIncludeInDelivery(nextMaterial === "glass");
+    }
+  };
+
+  const handleSelectInclusion = (include: boolean) => {
+    setIncludeInDelivery(include);
+    setInclusionTouched(true);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +157,6 @@ export function AddEditBrandModal({
 
     // Duplicate check using normalized Turkish comparison
     const isDuplicate = existingBrands.some((b) => {
-      // Exclude self if editing
       if (editingBrand && b.id === editingBrand.id) return false;
       return normalizeBrandName(b.name) === normalizedInput;
     });
@@ -76,7 +167,7 @@ export function AddEditBrandModal({
     }
 
     const countNum = Math.max(0, Number(initialCount) || 0);
-    onSave(cleanName, countNum, editingBrand?.id, material);
+    onSave(cleanName, countNum, editingBrand?.id, material, includeInDelivery);
     onClose();
   };
 
@@ -89,6 +180,7 @@ export function AddEditBrandModal({
       >
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
           className="absolute top-4 right-4 p-2 text-[#94A3B8] hover:text-white rounded-lg hover:bg-[#172235] transition-colors"
           aria-label="Kapat"
@@ -107,7 +199,7 @@ export function AddEditBrandModal({
             </h3>
             <p className="text-xs text-[#94A3B8]">
               {editingBrand
-                ? "Marka ismini ve stoğunu güncelleyin"
+                ? "Marka bilgilerini ve teslimat kotasını güncelleyin"
                 : "Takip etmek istediğiniz şişe markasını girin"}
             </p>
           </div>
@@ -123,11 +215,8 @@ export function AddEditBrandModal({
               <input
                 type="text"
                 value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (error) setError(null);
-                }}
-                placeholder="Marka adını yazın..."
+                onChange={(e) => handleNameChange(e.target.value)}
+                placeholder="Örn: Beypazarı veya Fuska..."
                 autoFocus
                 maxLength={40}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#172235] border border-[#334155] focus:border-white focus:outline-none text-white text-sm placeholder-[#94A3B8]"
@@ -164,6 +253,7 @@ export function AddEditBrandModal({
             </div>
           </div>
 
+          {/* Cam / Pet (Plastik) Toggle */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
               Şişe Türü
@@ -171,25 +261,56 @@ export function AddEditBrandModal({
             <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#172235] border border-[#334155]">
               <button
                 type="button"
-                onClick={() => setMaterial("glass")}
-                className={`py-2 px-3 rounded-lg text-xs transition-all cursor-pointer ${
+                onClick={() => handleSelectMaterial("glass")}
+                className={`py-2 px-3 rounded-lg text-xs transition-all cursor-pointer border ${
                   material === "glass"
-                    ? "bg-white text-[#101827] font-semibold shadow-sm"
-                    : "text-[#94A3B8] hover:text-white font-medium"
+                    ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50 font-semibold"
+                    : "border-transparent text-[#94A3B8] hover:text-emerald-200 font-medium"
                 }`}
               >
                 Cam
               </button>
               <button
                 type="button"
-                onClick={() => setMaterial("plastic")}
+                onClick={() => handleSelectMaterial("plastic")}
                 className={`py-2 px-3 rounded-lg text-xs transition-all cursor-pointer border ${
                   material === "plastic"
-                    ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/40 font-semibold"
-                    : "border-transparent text-[#94A3B8] hover:text-emerald-300 font-medium"
+                    ? "bg-sky-500/20 text-sky-300 border-sky-500/50 font-semibold"
+                    : "border-transparent text-[#94A3B8] hover:text-sky-200 font-medium"
                 }`}
               >
-                Plastik
+                Pet (Plastik)
+              </button>
+            </div>
+          </div>
+
+          {/* 200'lük Teslimat Kotası Sorusu */}
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8] mb-1.5">
+              Güncel 200&apos;lük teslimat kotasına dahil edilsin mi?
+            </label>
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#172235] border border-[#334155]">
+              <button
+                type="button"
+                onClick={() => handleSelectInclusion(true)}
+                className={`py-2 px-2.5 rounded-lg text-xs transition-all cursor-pointer ${
+                  includeInDelivery
+                    ? "bg-white text-[#101827] font-semibold shadow-sm"
+                    : "text-[#94A3B8] hover:text-white font-medium"
+                }`}
+              >
+                Evet, 200&apos;e Dahil Et
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectInclusion(false)}
+                className={`py-2 px-2.5 rounded-lg text-xs transition-all cursor-pointer border ${
+                  !includeInDelivery
+                    ? "bg-amber-500/20 text-amber-300 border-amber-500/40 font-semibold"
+                    : "border-transparent text-[#94A3B8] hover:text-amber-200 font-medium"
+                }`}
+              >
+                Hayır, Hariç Tut
               </button>
             </div>
           </div>
