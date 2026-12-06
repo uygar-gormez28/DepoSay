@@ -9,6 +9,7 @@ interface BrandListProps {
   brands: Brand[];
   onUpdateCount: (id: string, delta: number) => void;
   onToggleDelivery: (id: string, include: boolean) => void;
+  onToggleMaterial: (id: string) => void;
   onOpenEditModal: (brand: Brand) => void;
   onOpenDeleteModal: (brand: Brand) => void;
   onOpenAddModal: () => void;
@@ -18,6 +19,7 @@ export function BrandList({
   brands,
   onUpdateCount,
   onToggleDelivery,
+  onToggleMaterial,
   onOpenEditModal,
   onOpenDeleteModal,
   onOpenAddModal,
@@ -151,6 +153,7 @@ export function BrandList({
               brand={brand}
               onUpdateCount={onUpdateCount}
               onToggleDelivery={onToggleDelivery}
+              onToggleMaterial={onToggleMaterial}
               onOpenEditModal={onOpenEditModal}
               onOpenDeleteModal={onOpenDeleteModal}
             />

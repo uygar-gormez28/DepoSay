@@ -42,10 +42,21 @@ export interface BridgeToggleDeliveryCommand {
   createdAt?: number;
 }
 
+export interface BridgeToggleMaterialCommand {
+  id: string;
+  seq: number;
+  type: "toggle_material";
+  brandId: string;
+  brandName?: string;
+  material: MaterialType;
+  createdAt?: number;
+}
+
 export type BridgeCommand =
   | BridgeDeltaCommand
   | BridgeAddBrandCommand
-  | BridgeToggleDeliveryCommand;
+  | BridgeToggleDeliveryCommand
+  | BridgeToggleMaterialCommand;
 
 export interface BridgeActivity {
   id: string;

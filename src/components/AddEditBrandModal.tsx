@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { X, Tag, Check, AlertCircle } from "lucide-react";
 import { Brand, MaterialType } from "@/types";
+import { detectMaterialFromName, normalizeBrandName } from "@/lib/materials";
+
+export { detectMaterialFromName, normalizeBrandName };
 
 interface AddEditBrandModalProps {
   isOpen: boolean;
@@ -16,68 +19,6 @@ interface AddEditBrandModalProps {
   ) => void;
   editingBrand: Brand | null;
   existingBrands: Brand[];
-}
-
-/**
- * Normalizes brand name for strict Turkish-aware case-insensitive and whitespace comparison:
- * "  SULTAN   SU " -> "sultan su"
- * "İZMİR" -> "izmir"
- * "ILGAZ" -> "ılgaz"
- */
-export function normalizeBrandName(name: string): string {
-  return name
-    .trim()
-    .replace(/\s+/g, " ")
-    .toLocaleLowerCase("tr-TR");
-}
-
-const KNOWN_PLASTIC_KEYWORDS = [
-  "fuska",
-  "erikli",
-  "hayat",
-  "damla",
-  "saka",
-  "hamidiye",
-  "abant",
-  "buzdağı",
-  "pınar su",
-  "nestle",
-  "pure life",
-  "taşkesti",
-  "assu",
-  "munzur",
-  "korusu",
-  "sırma su",
-  "özkaynak su",
-  "pet",
-  "plastik",
-];
-
-const KNOWN_GLASS_KEYWORDS = [
-  "beypazarı",
-  "avşar",
-  "ayşar",
-  "kızılay",
-  "kınık",
-  "niğde",
-  "uludağ",
-  "inişdibi",
-  "freşa",
-  "sarıkız",
-  "cam",
-];
-
-export function detectMaterialFromName(name: string): MaterialType | null {
-  const norm = normalizeBrandName(name);
-  if (!norm) return null;
-
-  if (KNOWN_PLASTIC_KEYWORDS.some((kw) => norm.includes(kw))) {
-    return "plastic";
-  }
-  if (KNOWN_GLASS_KEYWORDS.some((kw) => norm.includes(kw))) {
-    return "glass";
-  }
-  return null;
 }
 
 export function AddEditBrandModal({

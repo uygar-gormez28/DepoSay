@@ -876,19 +876,31 @@
         return "mob-" + Date.now() + "-" + Math.random().toString(36).slice(2, 9);
       }
 
+      const EXPLICIT_PLASTIC_MARKERS = ["pet", "plastik"];
+      const EXPLICIT_GLASS_MARKERS = ["cam", "maden", "soda", "gazoz", "minera"];
       const PLASTIC_HINTS = [
-        "fuska", "erikli", "hayat", "damla", "saka", "hamidiye", "abant",
-        "buzdağı", "pınar su", "nestle", "pure life", "taşkesti", "assu",
-        "munzur", "korusu", "sırma su", "özkaynak su", "pet", "plastik",
+        "fuska", "fuksa", "sultan", "çobanpınar", "çoban pınar", "cobanpinar", "coban pinar",
+        "kuzeyden", "abant", "sırmakeş", "sirmakes", "erikli", "assu", "damla", "munzur",
+        "pepsi", "fusetea", "fuse tea", "ice tea", "lipton", "coca cola", "cocacola", "cococola",
+        "fanta", "sprite", "fruko", "yedigün", "yedigun", "hayat", "saka", "hamidiye",
+        "buzdağı", "buzdagi", "pınar", "pinar", "nestle", "pure life", "taşkesti", "taskesti",
+        "korusu", "marsu", "kardelen", "gürpınar", "gurpinar", "elmacık", "elmacik",
+        "dağdelen", "dagdelen", "ovapınar", "ovapinar", "javsu", "kalabak", "madran",
+        "şekerpınar", "sekerpinar", "sırma su", "sirma su", "özkaynak su", "ozkaynak su",
+        "uludağ su", "uludag su",
       ];
       const GLASS_HINTS = [
-        "beypazarı", "avşar", "ayşar", "kızılay", "kınık", "niğde",
-        "uludağ", "inişdibi", "freşa", "sarıkız", "cam",
+        "beypazarı", "beypazari", "avşar", "avsar", "ayşar", "aysar", "kızılay", "kizilay",
+        "kınık", "kinik", "niğde", "nigde", "inişdibi", "inisdibi", "freşa", "fresa",
+        "sarıkız", "sarikiz", "kula", "akmina", "çamlıca", "camlica", "uludağ", "uludag",
+        "sırma", "sirma", "özkaynak", "ozkaynak",
       ];
 
       function detectMaterialFromName(name) {
         const norm = normalizeTr(name);
         if (!norm) return null;
+        if (EXPLICIT_PLASTIC_MARKERS.some((kw) => norm.includes(kw))) return "plastic";
+        if (EXPLICIT_GLASS_MARKERS.some((kw) => norm.includes(kw))) return "glass";
         if (PLASTIC_HINTS.some((kw) => norm.includes(kw))) return "plastic";
         if (GLASS_HINTS.some((kw) => norm.includes(kw))) return "glass";
         return null;
@@ -897,6 +909,7 @@
       function computeDisplayState() {
         const deltaByBrandId = new Map();
         const toggleByBrandId = new Map();
+        const matByBrandId = new Map();
         const extraBrands = [];
 
         for (const op of state.pendingOps) {
@@ -904,6 +917,8 @@
             deltaByBrandId.set(op.brandId, (deltaByBrandId.get(op.brandId) || 0) + op.delta);
           } else if (op.type === "toggle_delivery") {
             toggleByBrandId.set(op.brandId, Boolean(op.includeInDelivery));
+          } else if (op.type === "toggle_material") {
+            matByBrandId.set(op.brandId, op.material);
           } else if (op.type === "add_brand") {
             const existsInServer = state.brands.some(
               (b) => normalizeTr(b.name) === normalizeTr(op.name)
@@ -937,6 +952,7 @@
             : Math.min(displayCount, b.reservedCount || 0);
           return {
             ...b,
+            material: matByBrandId.has(b.id) ? matByBrandId.get(b.id) : b.material,
             displayCount,
             pendingDelta,
             effectiveIncluded,
@@ -1070,9 +1086,17 @@
           title.className = "brand-name" + (isPlastic ? " plastic" : "");
           title.textContent = brand.name;
 
-          const matTag = document.createElement("span");
+          const matTag = document.createElement("button");
+          matTag.type = "button";
           matTag.className = "mat-tag" + (isPlastic ? " plastic" : "");
-          matTag.textContent = isPlastic ? "Pet" : "Cam";
+          matTag.style.cursor = "pointer";
+          matTag.textContent = (isPlastic ? "Pet" : "Cam") + " ⇄";
+          matTag.title = "Şişe türünü değiştirmek için dokun (Cam ↔ Pet)";
+          if (!brand.isPendingBrand) {
+            matTag.addEventListener("click", () =>
+              sendToggleMaterial(brand, isPlastic ? "glass" : "plastic")
+            );
+          }
 
           head.appendChild(title);
 
@@ -1205,6 +1229,52 @@
             state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
           }
           render();
+        } catch (err) {
+          state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          state.bridgeReachable = false;
+          render();
+          showToast(err.message || "Köprü bağlantısı başarısız");
+        }
+      }
+
+      async function sendToggleMaterial(brand, material) {
+        const cmdId = makeId();
+        const op = {
+          id: cmdId,
+          seq: Number.MAX_SAFE_INTEGER,
+          type: "toggle_material",
+          brandId: brand.id,
+          material,
+        };
+        state.pendingOps.push(op);
+        render();
+
+        try {
+          const res = await fetch("/api/command", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              id: cmdId,
+              type: "toggle_material",
+              brandId: brand.id,
+              brandName: brand.name,
+              material,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "Şişe türü değiştirilemedi");
+          }
+          op.seq = typeof data.seq === "number" ? data.seq : op.seq;
+          state.bridgeReachable = true;
+          state.pcConnected = Boolean(data.pcConnected);
+          if (op.seq <= state.ackedSeq) {
+            state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
+          }
+          render();
+          showToast(
+            `"${brand.name}": ${material === "plastic" ? "Pet (Mavi)" : "Cam (Yeşil)"}`
+          );
         } catch (err) {
           state.pendingOps = state.pendingOps.filter((item) => item.id !== cmdId);
           state.bridgeReachable = false;

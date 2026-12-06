@@ -222,7 +222,7 @@ class BridgeState:
         cmd_type = str(payload.get("type") or "").strip()
         if not cmd_id:
             raise ValueError("Komut id zorunludur.")
-        if cmd_type not in ("delta", "add_brand", "toggle_delivery"):
+        if cmd_type not in ("delta", "add_brand", "toggle_delivery", "toggle_material"):
             raise ValueError("Geçersiz komut tipi.")
 
         cmd: dict[str, Any] = {
@@ -253,6 +253,15 @@ class BridgeState:
             cmd["brandId"] = brand_id
             cmd["brandName"] = brand_name
             cmd["includeInDelivery"] = bool(payload.get("includeInDelivery", True))
+        elif cmd_type == "toggle_material":
+            brand_id = str(payload.get("brandId") or "").strip()
+            brand_name = str(payload.get("brandName") or "").strip()
+            if not brand_id:
+                raise ValueError("brandId zorunludur.")
+            raw_mat = str(payload.get("material") or "glass").strip().lower()
+            cmd["brandId"] = brand_id
+            cmd["brandName"] = brand_name
+            cmd["material"] = "plastic" if raw_mat == "plastic" else "glass"
         else:
             name = " ".join(str(payload.get("name") or "").strip().split())
             if not name:
@@ -307,6 +316,10 @@ class BridgeState:
             label = cmd.get("brandName") or cmd["brandId"]
             mode = "200'e Dahil Et" if cmd["includeInDelivery"] else "Hariç Tut"
             print(f"[{ts}] Mobil -> {label} ({mode})", flush=True)
+        elif cmd_type == "toggle_material":
+            label = cmd.get("brandName") or cmd["brandId"]
+            mat_label = "Pet" if cmd["material"] == "plastic" else "Cam"
+            print(f"[{ts}] Mobil -> {label} (Tür: {mat_label})", flush=True)
         else:
             print(
                 f"[{ts}] Mobil -> Yeni Marka: {cmd['name']} ({cmd['initialCount']} adet)",

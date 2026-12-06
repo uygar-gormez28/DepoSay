@@ -8,6 +8,7 @@ interface BrandCardProps {
   brand: Brand;
   onUpdateCount: (id: string, delta: number) => void;
   onToggleDelivery: (id: string, include: boolean) => void;
+  onToggleMaterial: (id: string) => void;
   onOpenEditModal: (brand: Brand) => void;
   onOpenDeleteModal: (brand: Brand) => void;
 }
@@ -16,6 +17,7 @@ export function BrandCard({
   brand,
   onUpdateCount,
   onToggleDelivery,
+  onToggleMaterial,
   onOpenEditModal,
   onOpenDeleteModal,
 }: BrandCardProps) {
@@ -76,15 +78,20 @@ export function BrandCard({
             </button>
           )}
 
-          <span
-            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 ${
+          <button
+            type="button"
+            onClick={() => onToggleMaterial(brand.id)}
+            title="Şişe türünü değiştirmek için tıklayın (Cam ↔ Pet)"
+            aria-label={`${brand.name} şişe türünü değiştir`}
+            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 inline-flex items-center gap-0.5 transition-all active:scale-95 cursor-pointer touch-manipulation ${
               isPlastic
-                ? "bg-sky-500/20 text-sky-200 border-sky-400/45"
-                : "bg-emerald-500/20 text-emerald-200 border-emerald-400/45"
+                ? "bg-sky-500/25 hover:bg-sky-400/35 text-sky-100 border-sky-400/55"
+                : "bg-emerald-500/25 hover:bg-emerald-400/35 text-emerald-100 border-emerald-400/55"
             }`}
           >
-            {isPlastic ? "Pet" : "Cam"}
-          </span>
+            <span>{isPlastic ? "Pet" : "Cam"}</span>
+            <span className="opacity-75 text-[9px]">⇄</span>
+          </button>
         </div>
 
         {/* Big Bottle Count */}

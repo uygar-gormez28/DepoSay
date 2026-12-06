@@ -218,6 +218,25 @@ export default function Home() {
     }
   };
 
+  // One-click Cam <-> Pet toggle directly from card badge
+  const handleToggleMaterial = (brandId: string) => {
+    const currentBrands = brandsRef.current;
+    const target = currentBrands.find((b) => b.id === brandId);
+    if (!target) return;
+
+    const nextMaterial: MaterialType =
+      target.material === "plastic" ? "glass" : "plastic";
+
+    const updated = currentBrands.map((b) =>
+      b.id === brandId ? { ...b, material: nextMaterial } : b
+    );
+    updateBrands(updated);
+    addToast(
+      "info",
+      `"${target.name}" türü ${nextMaterial === "plastic" ? "Pet (Mavi)" : "Cam (Yeşil)"} olarak değiştirildi.`
+    );
+  };
+
   // Confirm 200 bottle delivery
   const handleConfirmDelivery = () => {
     const currentBrands = brandsRef.current;
@@ -301,6 +320,24 @@ export default function Home() {
           activities.push({
             id: cmd.id,
             label: `${target.name} (${cmd.includeInDelivery ? "200'e Dahil" : "Hariç"})`,
+            timeText,
+          });
+        } else if (cmd.type === "toggle_material") {
+          let target = current.find((b) => b.id === cmd.brandId);
+          if (!target && cmd.brandName) {
+            const normTarget = normalizeBrandName(cmd.brandName);
+            target = current.find((b) => normalizeBrandName(b.name) === normTarget);
+          }
+          if (!target) continue;
+
+          const nextMat: MaterialType =
+            cmd.material === "plastic" ? "plastic" : "glass";
+          current = current.map((b) =>
+            b.id === target.id ? { ...b, material: nextMat } : b
+          );
+          activities.push({
+            id: cmd.id,
+            label: `${target.name} (${nextMat === "plastic" ? "Pet" : "Cam"})`,
             timeText,
           });
         }
@@ -387,6 +424,7 @@ export default function Home() {
           brands={brands}
           onUpdateCount={handleUpdateCount}
           onToggleDelivery={handleToggleDelivery}
+          onToggleMaterial={handleToggleMaterial}
           onOpenEditModal={(b) => {
             setEditingBrand(b);
             setIsAddEditOpen(true);
